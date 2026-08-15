@@ -1,0 +1,24 @@
+---
+description: ProShop project map from README and repo layout
+alwaysApply: true
+---
+
+# ProShop
+
+MERN eCommerce (Express, MongoDB/Mongoose, React, Redux) with cart, reviews, search, pagination, checkout, PayPal, and admin product/user/order tools. This tree is the original Redux (not Toolkit) course app.
+
+## Layout
+
+- `backend/server.js` — API entry; `/api/products`, `/api/users`, `/api/orders`, `/api/upload`, `/api/config/paypal`
+- `backend/routes|controllers|models|middleware|config|data|utils/` — Express layers; seed fixtures in `data/`
+- `frontend/src/screens/` pages, `components/` UI, `actions|reducers|constants/` Redux, `store.js`
+- `uploads/` — product images; `Procfile` — `node backend/server.js` (Heroku)
+
+## Setup (README)
+
+- Node **v14.6+**. Root `"type": "module"`: local backend imports **must** end in `.js`.
+- Root `.env`: `NODE_ENV`, `PORT`, `MONGO_URI`, `JWT_SECRET`, `PAYPAL_CLIENT_ID` (never commit; `.gitignore` ignores `.env`).
+- Install: `npm install` then `cd frontend && npm install`
+- Run both: `npm run dev` (UI :3000, API :5000). API only: `npm run server`
+- Seed: `npm run data:import` / wipe: `npm run data:destroy`
+- Prod UI: `cd frontend && npm run build` (also `heroku-postbuild`)
