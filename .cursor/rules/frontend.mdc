@@ -1,0 +1,15 @@
+---
+description: React 16 + React Router v5 + PayPal UI conventions
+globs: frontend/src/screens/**/*.js, frontend/src/components/**/*.js, frontend/src/App.js, frontend/src/index.js
+alwaysApply: false
+---
+
+# Frontend UI
+
+- React 16 function components, default export. Pages: `frontend/src/screens/*Screen.js`. Shared UI: `frontend/src/components/`. CRA local imports **omit** `.js`.
+- Router v5: `<Route path='…' component={Screen} />` in `@frontend/src/App.js`. Screens take `match`, `history`, `location` as props. Do not switch to `Routes` / `element` / `useParams` as the screen API.
+- Keep `ReactDOM.render` + `<Provider store={store}>` in `@frontend/src/index.js`. Do not use `createRoot`.
+- Loading/error: `Loader` and `Message`, same pattern as `@frontend/src/screens/HomeScreen.js`. Layout: `react-bootstrap` + `frontend/src/bootstrap.min.css`.
+- Axios: relative `/api/…` only. Proxy is `http://127.0.0.1:5000` — do not hardcode `localhost:5000`.
+- Admin screens live under `/admin/…` and read `userInfo.isAdmin` from `state.userLogin`.
+- Checkout payment is PayPal (`react-paypal-button-v2` on `@frontend/src/screens/OrderScreen.js`). `PaymentScreen` submits `PayPal`; the Stripe radio is commented out — do not treat Stripe as live.

@@ -1,0 +1,15 @@
+---
+description: Classic Redux + thunk patterns (not Redux Toolkit)
+globs: frontend/src/actions/**/*.js, frontend/src/reducers/**/*.js, frontend/src/constants/**/*.js, frontend/src/store.js
+alwaysApply: false
+---
+
+# Redux
+
+`@frontend/src/store.js` uses `createStore` + `combineReducers` + `redux-thunk`. Do not add slices, `createAsyncThunk`, or RTK Query.
+
+- New feature = three files: `constants/` (`FEATURE_FOO_REQUEST|SUCCESS|FAIL`), `reducers/` (switch), `actions/` (thunk). Register the reducer in `combineReducers`.
+- Async: `dispatch(REQUEST)` → `axios` → `SUCCESS` + `payload`, or `FAIL` with `error.response.data.message || error.message`. @frontend/src/actions/productActions.js
+- Protected calls: `getState().userLogin.userInfo.token` and `Authorization: Bearer ${token}`. On `'Not authorized, token failed'`, `dispatch(logout())`.
+- Reducers return `{ loading, error, …data }`. Use `_RESET` after create/update flows.
+- `localStorage`: `cartItems`, `userInfo`, `shippingAddress`, `paymentMethod` (hydrate cart + user in `store.js` `initialState`). Cart line id field is `product` (the product `_id`), not `_id`.

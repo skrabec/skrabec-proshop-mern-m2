@@ -1,66 +1,21 @@
 ---
-description: AI coding-agent rules for this ProShop repository
+description: ProShop always-on map — commands and where to read area rules
 alwaysApply: true
 ---
 
-## Overview
+# ProShop
 
-ProShop is a JavaScript eCommerce app: an Express API persists users, products, reviews, and orders in MongoDB, and a Create React App UI handles catalog, cart, checkout, and admin screens. Shoppers can search and paginate products, leave one review per product, check out with PayPal, and manage a profile of their orders. Admins can CRUD products and users, list orders, and mark orders delivered.
-
-## Tech Stack
-
-From root `package.json` (`"type": "module"`, `"version": "1.0.0"`):
-
-- Runtime: Node ESM. Dependencies: `express` ^4.17.1, `mongoose` ^5.10.6, `jsonwebtoken` ^8.5.1, `bcryptjs` ^2.4.3, `dotenv` ^8.2.0, `express-async-handler` ^1.1.4, `multer` ^1.4.2, `morgan` ^1.10.0, `colors` ^1.4.0
-- Dev: `nodemon` ^2.0.4, `concurrently` ^5.3.0
-
-From `frontend/package.json` (`"version": "0.1.0"`, `"proxy": "http://127.0.0.1:5000"`):
-
-- `react` / `react-dom` ^16.13.1, `react-scripts` 3.4.3
-- `redux` ^4.0.5, `react-redux` ^7.2.1, `redux-thunk` ^2.3.0, `redux-devtools-extension` ^2.13.8
-- `react-router-dom` ^5.2.0, `react-router-bootstrap` ^0.25.0, `react-bootstrap` ^1.3.0
-- `axios` ^0.20.0, `react-helmet` ^6.1.0, `react-paypal-button-v2` ^2.6.2
-- Test libs present: `@testing-library/jest-dom` ^4.2.4, `@testing-library/react` ^9.5.0, `@testing-library/user-event` ^7.2.1 (no `*.test.js` / `*.spec.js` files in this repo)
-
-## Architecture
-
-- `backend/server.js` — loads `.env`, connects via `backend/config/db.js`, mounts JSON + routes, serves `uploads/`, and in `NODE_ENV=production` serves `frontend/build`.
-- `backend/routes/` — Express routers. `backend/controllers/` — handlers. `backend/models/` — Mongoose `User`, `Product` (embedded reviews), `Order`. `backend/middleware/` — `protect` / `admin`, `notFound` / `errorHandler`. `backend/utils/generateToken.js` — JWT. `backend/data/` + `backend/seeder.js` — sample seed.
-- HTTP: `GET|POST /api/products`, `POST /api/users` and `/login` and `/profile`, `POST|GET /api/orders`, `POST /api/upload`, `GET /api/config/paypal`.
-- `frontend/src/index.js` wraps `<App />` in `react-redux` `<Provider>`. `App.js` registers react-router v5 `<Route component={…} />` screens.
-- `frontend/src/screens/` — pages. `frontend/src/components/` — shared UI. `frontend/src/store.js` + `actions/` + `reducers/` + `constants/` — classic Redux. Cart and login hydrate from `localStorage`.
-- `uploads/` — multer disk files. `Procfile` — `node backend/server.js`.
+MERN shop from the Traversy course (classic Redux, not the v2 Toolkit rewrite). Product story and env names: `README.md`.
 
 ## Commands
 
 - Install: `npm install` at repo root, then `cd frontend && npm install`
-- Run dev: `npm run dev` (API via `nodemon backend/server`, UI via `npm start --prefix frontend`; ports 5000 and 3000). API only: `npm run server`. Production API: `npm start`
-- Test: no root test script. Frontend: `cd frontend && npm test` (`react-scripts test`). There are currently no test files to run.
-- Build: `cd frontend && npm run build`. Deploy hook: root `heroku-postbuild` installs and builds the frontend.
-- Seed (not requested above, used by the app): `npm run data:import` / `npm run data:destroy`
+- Dev: `npm run dev` (API :5000, UI :3000). API only: `npm run server`
+- Seed: `npm run data:import` / `npm run data:destroy`
+- Build UI: `cd frontend && npm run build`
 
-## Conventions
+## Area rules
 
-- Backend local imports include the `.js` suffix (`import connectDB from './config/db.js'`). Frontend CRA imports omit it (`import store from './store'`).
-- Controllers export named async functions wrapped in `asyncHandler`. Failures set `res.status(…)` then `throw new Error('…')`; `errorHandler` returns `{ message, stack }` (stack hidden when `NODE_ENV === 'production'`).
-- Controller comments use `@desc` / `@route` / `@access`. Private routes chain `protect`; admin routes chain `protect, admin`. JWT: `Authorization: Bearer <token>`, payload field `id`.
-- Mongoose 5: `timestamps: true`; documents deleted with `.remove()`. `User` hashes passwords in `pre('save')` and exposes `matchPassword`.
-- Register `/top` and `/myorders` before `/:id` so those paths are not captured as ids.
-- UI: function components, default export, `*Screen` vs `components/`. Screens take Router v5 props (`match`, `history`). Loading/error: `Loader` and `Message`. Layout: `react-bootstrap`.
-- Redux: string constants `FEATURE_FOO_REQUEST|SUCCESS|FAIL` (and `_RESET` where used). Thunks `dispatch` those types; axios uses relative `/api/…` URLs. Auth headers from `getState().userLogin.userInfo.token`. On `'Not authorized, token failed'`, actions `dispatch(logout())`.
-- Persist `cartItems`, `shippingAddress`, and `userInfo` in `localStorage`. Cart line id field is `product` (the product `_id`).
-- New products are created as placeholders (`'Sample name'`, price `0`) then updated. Uploads: `upload.single('image')`, jpg/jpeg/png only.
-
-## What NOT to do
-
-- Do not drop the `.js` extension on backend relative imports (`"type": "module"`).
-- Do not migrate to Redux Toolkit, `createSlice`, or RTK Query; this tree uses `createStore`, `combineReducers`, and `redux-thunk`.
-- Do not upgrade routing to v6 (`Routes`, `element`, `useParams` as the screen API). Keep `<Route component={Screen} />`.
-- Do not switch React 16 to `createRoot`; `index.js` uses `ReactDOM.render`.
-- Do not replace Mongoose 5 `.remove()` or the `useNewUrlParser` / `useUnifiedTopology` / `useCreateIndex` connect flags with Mongoose 6+ defaults unless you also upgrade `mongoose`.
-- Do not call `localhost:5000` from the CRA app; the proxy is `http://127.0.0.1:5000` and actions use `/api/…`.
-- Do not treat Stripe or a separate card SDK as live: `PaymentScreen` only submits `PayPal`; the Stripe radio is commented out. Checkout uses `react-paypal-button-v2`.
-- Do not register `GET /api/products/:id` ahead of `GET /api/products/top`.
-- Do not add `try/catch` inside `asyncHandler` controllers that already throw for `errorHandler`.
-- Do not commit `.env` or put `JWT_SECRET` / `MONGO_URI` / `PAYPAL_CLIENT_ID` values in source. README sample passwords are seed data only.
-- Do not assume a backend test suite or that `npm test` at the repo root exists.
+- `.cursor/rules/backend.mdc` — when editing `backend/` (ESM `.js` imports, Mongoose 5, route order)
+- `.cursor/rules/frontend.mdc` — when editing screens, components, `App.js`, `index.js` (React 16, Router v5, PayPal)
+- `.cursor/rules/redux.mdc` — when editing `store.js`, `actions/`, `reducers/`, `constants/` (thunk, not RTK)
