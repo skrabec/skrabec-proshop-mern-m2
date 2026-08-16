@@ -1,5 +1,6 @@
 import asyncHandler from 'express-async-handler'
 import Order from '../models/orderModel.js'
+import Product from '../models/productModel.js'
 
 // @desc    Create new order
 // @route   POST /api/orders
@@ -20,6 +21,24 @@ const addOrderItems = asyncHandler(async (req, res) => {
     throw new Error('No order items')
     return
   } else {
+    if (orderItems) {
+      const products = await Product.find({
+        _id: { $in: orderItems.map((item) => item.product) },
+      })
+
+      for (const item of orderItems) {
+        const product = products.find(
+          (p) => p._id.toString() === String(item.product)
+        )
+
+        // Unresolvable product ids are left to schema validation on save.
+        if (product && product.countInStock < item.qty) {
+          res.status(400)
+          throw new Error(`Not enough stock for ${product.name}`)
+        }
+      }
+    }
+
     const order = new Order({
       orderItems,
       user: req.user._id,
