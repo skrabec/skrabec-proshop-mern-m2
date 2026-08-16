@@ -1,0 +1,31 @@
+{
+  "sessions": {
+    "05c5698c-18d9-4cc1-8535-9fe25f1d663a": {
+      "user_message_count": 1,
+      "agent_message_count": 88,
+      "start_timestamp": "2026-08-16T21:26:47+02:00",
+      "end_timestamp": "2026-08-16T21:26:47+02:00",
+      "markdown_size_bytes": 67311,
+      "provider": "cursoride",
+      "last_updated": "2026-08-16T20:10:08Z"
+    },
+    "20c25d35-c3c8-47ea-b989-ef0edfb4e149": {
+      "user_message_count": 5,
+      "agent_message_count": 129,
+      "start_timestamp": "2026-08-16T21:48:34+02:00",
+      "end_timestamp": "2026-08-16T21:48:34+02:00",
+      "markdown_size_bytes": 74972,
+      "provider": "cursoride",
+      "last_updated": "2026-08-16T20:10:08Z"
+    },
+    "a92135e4-cdf5-49bc-ba2f-edb0ad122bb2": {
+      "user_message_count": 15,
+      "agent_message_count": 195,
+      "start_timestamp": "2026-08-15T21:15:44+02:00",
+      "end_timestamp": "2026-08-15T21:15:44+02:00",
+      "markdown_size_bytes": 141944,
+      "provider": "cursoride",
+      "last_updated": "2026-08-16T20:10:08Z"
+    }
+  }
+}

@@ -19,3 +19,9 @@ MERN shop from the Traversy course (classic Redux, not the v2 Toolkit rewrite). 
 - `.cursor/rules/backend.mdc` — when editing `backend/` (ESM `.js` imports, Mongoose 5, route order)
 - `.cursor/rules/frontend.mdc` — when editing screens, components, `App.js`, `index.js` (React 16, Router v5, PayPal)
 - `.cursor/rules/redux.mdc` — when editing `store.js`, `actions/`, `reducers/`, `constants/` (thunk, not RTK)
+
+## Unwritten Rules
+
+1. **After adding new MongoDB model** — update seed scripts in `backend/data/users.js` or `backend/data/products.js` and run `npm run data:destroy && npm run data:import`. Without this, test data won't load and local dev breaks. Not documented anywhere, only learned by broken dev env.
+
+2. **Redux thunk pattern: always dispatch both start and success/error actions** — `useSelector` tracks loading state from reducer, but code never writes it explicitly. Check `frontend/src/actions/` for thunk pattern (dispatch start → await API → dispatch success). New features break if thunk doesn't follow this.
