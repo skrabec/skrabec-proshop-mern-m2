@@ -20,6 +20,11 @@ MERN shop from the Traversy course (classic Redux, not the v2 Toolkit rewrite). 
 - `.cursor/rules/frontend.mdc` — when editing screens, components, `App.js`, `index.js` (React 16, Router v5, PayPal)
 - `.cursor/rules/redux.mdc` — when editing `store.js`, `actions/`, `reducers/`, `constants/` (thunk, not RTK)
 
+## Architecture docs
+
+- `docs/architecture.md` — C4 container diagram; read before changing how the SPA, API, MongoDB, uploads, or PayPal talk to each other
+- `docs/adr/` — MADR records of the data model, auth, and error-handling decisions; read before reworking one of those, and add a new numbered file instead of rewriting an old one
+
 ## Unwritten Rules
 
 1. **After adding new MongoDB model** — update seed scripts in `backend/data/users.js` or `backend/data/products.js` and run `npm run data:destroy && npm run data:import`. Without this, test data won't load and local dev breaks. Not documented anywhere, only learned by broken dev env.
