@@ -7,7 +7,16 @@
       "end_timestamp": "2026-08-16T21:26:47+02:00",
       "markdown_size_bytes": 67311,
       "provider": "cursoride",
-      "last_updated": "2026-08-16T20:10:08Z"
+      "last_updated": "2026-08-16T21:39:34Z"
+    },
+    "1f324846-ebea-4483-8102-8353a7b100d2": {
+      "user_message_count": 3,
+      "agent_message_count": 43,
+      "start_timestamp": "2026-08-16T22:55:49+02:00",
+      "end_timestamp": "2026-08-16T22:55:49+02:00",
+      "markdown_size_bytes": 56804,
+      "provider": "cursoride",
+      "last_updated": "2026-08-16T21:39:34Z"
     },
     "20c25d35-c3c8-47ea-b989-ef0edfb4e149": {
       "user_message_count": 5,
@@ -16,7 +25,43 @@
       "end_timestamp": "2026-08-16T21:48:34+02:00",
       "markdown_size_bytes": 74972,
       "provider": "cursoride",
-      "last_updated": "2026-08-16T20:10:08Z"
+      "last_updated": "2026-08-16T21:39:34Z"
+    },
+    "59cd514b-9ef0-4d4b-acf5-6ce47b48915a": {
+      "user_message_count": 2,
+      "agent_message_count": 67,
+      "start_timestamp": "2026-08-16T22:42:18+02:00",
+      "end_timestamp": "2026-08-16T22:42:18+02:00",
+      "markdown_size_bytes": 36433,
+      "provider": "cursoride",
+      "last_updated": "2026-08-16T21:39:34Z"
+    },
+    "8115513f-6a43-4802-a3c9-4598f5cb62ba": {
+      "user_message_count": 1,
+      "agent_message_count": 62,
+      "start_timestamp": "2026-08-16T22:26:40+02:00",
+      "end_timestamp": "2026-08-16T22:26:40+02:00",
+      "markdown_size_bytes": 191237,
+      "provider": "cursoride",
+      "last_updated": "2026-08-16T21:39:34Z"
+    },
+    "8aed0015-d49d-4fa1-9e4b-331bd44d091f": {
+      "user_message_count": 1,
+      "agent_message_count": 18,
+      "start_timestamp": "2026-08-16T22:23:50+02:00",
+      "end_timestamp": "2026-08-16T22:23:50+02:00",
+      "markdown_size_bytes": 9995,
+      "provider": "cursoride",
+      "last_updated": "2026-08-16T21:39:34Z"
+    },
+    "9dced1d9-91e6-4aae-88c1-19de0160efc0": {
+      "user_message_count": 1,
+      "agent_message_count": 42,
+      "start_timestamp": "2026-08-16T22:56:13+02:00",
+      "end_timestamp": "2026-08-16T22:56:13+02:00",
+      "markdown_size_bytes": 197415,
+      "provider": "cursoride",
+      "last_updated": "2026-08-16T21:39:34Z"
     },
     "a92135e4-cdf5-49bc-ba2f-edb0ad122bb2": {
       "user_message_count": 15,
@@ -25,7 +70,34 @@
       "end_timestamp": "2026-08-15T21:15:44+02:00",
       "markdown_size_bytes": 141944,
       "provider": "cursoride",
-      "last_updated": "2026-08-16T20:10:08Z"
+      "last_updated": "2026-08-16T21:39:34Z"
+    },
+    "aff0efdc-0657-448e-8800-d308883f2476": {
+      "user_message_count": 1,
+      "agent_message_count": 78,
+      "start_timestamp": "2026-08-16T22:56:21+02:00",
+      "end_timestamp": "2026-08-16T22:56:21+02:00",
+      "markdown_size_bytes": 66883,
+      "provider": "cursoride",
+      "last_updated": "2026-08-16T21:39:34Z"
+    },
+    "bb2ec1e8-58e2-4b47-868e-d08e17b1f274": {
+      "user_message_count": 1,
+      "agent_message_count": 39,
+      "start_timestamp": "2026-08-16T22:26:36+02:00",
+      "end_timestamp": "2026-08-16T22:26:36+02:00",
+      "markdown_size_bytes": 28046,
+      "provider": "cursoride",
+      "last_updated": "2026-08-16T21:39:34Z"
+    },
+    "f262615d-79ee-4f53-b339-fc11e6a33349": {
+      "user_message_count": 1,
+      "agent_message_count": 49,
+      "start_timestamp": "2026-08-16T22:56:32+02:00",
+      "end_timestamp": "2026-08-16T22:56:32+02:00",
+      "markdown_size_bytes": 82697,
+      "provider": "cursoride",
+      "last_updated": "2026-08-16T21:39:34Z"
     }
   }
 }
