@@ -1,0 +1,58 @@
+services:
+  mongo:
+    image: mongo:4.4
+    restart: unless-stopped
+    # No host port: the api reaches mongo over the compose network, and 27017 is
+    # usually taken by a local mongod or the standalone container the README
+    # suggests. Uncomment to attach Compass or mongosh from the host.
+    # ports:
+    #   - '27017:27017'
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongo', '--quiet', '--eval', "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  api:
+    build: .
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/proshop
+      JWT_SECRET: ${JWT_SECRET:-abc123}
+      PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID:-sb}
+    ports:
+      - '5000:5000'
+      # 3000 belongs to the client, which shares this container's network namespace
+      - '3000:3000'
+    volumes:
+      - ./backend:/app/backend
+      - ./uploads:/app/uploads
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  client:
+    build: ./frontend
+    restart: unless-stopped
+    # frontend/package.json proxies to a literal 127.0.0.1:5000, so the dev server
+    # runs inside the api container's network namespace instead of its own.
+    # Consequence: no `ports` or `networks` here, and no service name for the client.
+    network_mode: 'service:api'
+    environment:
+      # bind mounts do not emit inotify events on Windows and macOS
+      CHOKIDAR_USEPOLLING: 'true'
+      BROWSER: 'none'
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+    stdin_open: true
+    depends_on:
+      - api
+
+volumes:
+  mongo-data:

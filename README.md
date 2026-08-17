@@ -24,6 +24,8 @@ On Node 17 or newer, set `NODE_OPTIONS=--openssl-legacy-provider` in your shell 
 
 Then open <http://localhost:3000> and log in as `admin@example.com` / `123456`.
 
+With Docker instead of a local Node and MongoDB install, `docker compose up --build` starts the same three pieces. See [Run with Docker Compose](#run-with-docker-compose).
+
 ## What the app does
 
 Verified against `frontend/src/App.js`, the route files in `backend/routes/`, and `backend/seeder.js`:
@@ -241,6 +243,31 @@ npm run build
 The output goes to `frontend/build` (gitignored). With `NODE_ENV=production`, `backend/server.js` serves that folder and returns `index.html` for any non-API route, so the app runs from the single Express process on `PORT`.
 
 For Heroku, `heroku-postbuild` installs and builds the frontend with `NPM_CONFIG_PRODUCTION=false`, and `Procfile` starts `node backend/server.js`.
+
+## Run with Docker Compose
+
+`docker-compose.yml` brings up the whole stack — MongoDB, the API, and the CRA dev server — with no local Node or MongoDB install:
+
+```bash
+docker compose up --build   # drop --build after the first run
+docker compose exec api npm run data:import
+```
+
+The UI is on <http://localhost:3000> and the API on <http://localhost:5000>, the same ports as `npm run dev`. Stop both local servers first, or the port bind fails. `docker compose down` stops the stack; add `-v` to also drop the database.
+
+| Service | Image | Notes |
+| --- | --- | --- |
+| `mongo` | `mongo:4.4` | Data persists in the `mongo-data` volume. No host port; uncomment `ports` in the compose file to attach Compass. |
+| `api` | built from `Dockerfile` | `nodemon backend/server`, with `backend/` and `uploads/` bind-mounted for reload. |
+| `client` | built from `frontend/Dockerfile` | `react-scripts start`, with `frontend/src` and `frontend/public` bind-mounted. |
+
+Both images pin Node 16, since webpack 4 in `react-scripts@3.4.3` cannot run on OpenSSL 3 — the containers therefore never need `NODE_OPTIONS=--openssl-legacy-provider`.
+
+`MONGO_URI` is set to `mongodb://mongo:27017/proshop` by the compose file and wins over the root `.env`, because `dotenv` does not overwrite variables already in the environment. `JWT_SECRET` and `PAYPAL_CLIENT_ID` are read from your `.env` (or the shell) and fall back to `abc123` and `sb`.
+
+The client does not get its own network namespace: it runs inside the api container's (`network_mode: service:api`) so that the hardcoded `"proxy": "http://127.0.0.1:5000"` in `frontend/package.json` still resolves. That is why both `3000` and `5000` are published on the `api` service and the client has no `ports` of its own.
+
+Changing a dependency means rebuilding — `node_modules` lives in the image, not in a mount, so `npm install` on the host is not required.
 
 ## API reference
 
