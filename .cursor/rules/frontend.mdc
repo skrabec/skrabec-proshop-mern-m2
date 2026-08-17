@@ -1,14 +1,17 @@
 ---
-description: React 16 + React Router v5 + PayPal UI conventions
+description: React 19 + React Router v5 + PayPal UI conventions
 globs: frontend/src/screens/**/*.js, frontend/src/components/**/*.js, frontend/src/App.js, frontend/src/index.js
 alwaysApply: false
 ---
 
 # Frontend UI
 
-- React 16 function components, default export. Pages: `frontend/src/screens/*Screen.js`. Shared UI: `frontend/src/components/`. CRA local imports **omit** `.js`.
-- Router v5: `<Route path='…' component={Screen} />` in `@frontend/src/App.js`. Screens take `match`, `history`, `location` as props. Do not switch to `Routes` / `element` / `useParams` as the screen API.
-- Keep `ReactDOM.render` + `<Provider store={store}>` in `@frontend/src/index.js`. Do not use `createRoot`.
+- React 19 function components, default export. Pages: `frontend/src/screens/*Screen.js`. Shared UI: `frontend/src/components/`. CRA local imports **omit** `.js`.
+- Router v5: `<Route path='…' component={Screen} />` in `@frontend/src/App.js`. Screens take `match`, `history`, `location` as props. Do not switch to `Routes` / `element` / `useParams` as the screen API. Router stays on v5 even though React is 19.
+- Keep `createRoot(document.getElementById('root'))` + `<Provider store={store}>` in `@frontend/src/index.js`. `ReactDOM.render` no longer exists.
+- No `defaultProps` on function components — React 19 ignores it. Use destructured default parameters, as in `@frontend/src/components/Message.js`.
+- `react-bootstrap` stays on the 1.x line (Bootstrap 4 markup), but not below 1.6: earlier 1.x pulls `react-overlays` 4, whose click-outside handling breaks dropdowns and overlays on React 17+.
+- Stale React 16 peer ranges on `react-paypal-button-v2`, `react-redux`, and `react-side-effect` are pinned to the installed React through `overrides` in `frontend/package.json`. Add to that block rather than reintroducing `--legacy-peer-deps`.
 - Loading/error: `Loader` and `Message`, same pattern as `@frontend/src/screens/HomeScreen.js`. Layout: `react-bootstrap` + `frontend/src/bootstrap.min.css`.
 - Axios: relative `/api/…` only. Proxy is `http://127.0.0.1:5000` — do not hardcode `localhost:5000`.
 - Admin screens live under `/admin/…` and read `userInfo.isAdmin` from `state.userLogin`.

@@ -17,7 +17,7 @@ MERN shop from the Traversy course (classic Redux, not the v2 Toolkit rewrite). 
 ## Area rules
 
 - `.cursor/rules/backend.mdc` — when editing `backend/` (ESM `.js` imports, Mongoose 5, route order)
-- `.cursor/rules/frontend.mdc` — when editing screens, components, `App.js`, `index.js` (React 16, Router v5, PayPal)
+- `.cursor/rules/frontend.mdc` — when editing screens, components, `App.js`, `index.js` (React 19, Router v5, PayPal)
 - `.cursor/rules/redux.mdc` — when editing `store.js`, `actions/`, `reducers/`, `constants/` (thunk, not RTK)
 
 ## Architecture docs
