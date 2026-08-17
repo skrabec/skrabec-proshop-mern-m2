@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import axios from 'axios'
-import { PayPalButton } from 'react-paypal-button-v2'
+import { PayPalScriptProvider, PayPalButtons } from '@paypal/react-paypal-js'
 import { Link } from 'react-router-dom'
 import { Row, Col, ListGroup, Image, Card, Button } from 'react-bootstrap'
 import { useDispatch, useSelector } from 'react-redux'
@@ -19,7 +19,7 @@ import {
 const OrderScreen = ({ match, history }) => {
   const orderId = match.params.id
 
-  const [sdkReady, setSdkReady] = useState(false)
+  const [paypalClientId, setPaypalClientId] = useState(null)
 
   const dispatch = useDispatch()
 
@@ -51,16 +51,10 @@ const OrderScreen = ({ match, history }) => {
       history.push('/login')
     }
 
-    const addPayPalScript = async () => {
+    // PayPalScriptProvider loads the SDK itself, so we only need the client id.
+    const loadPayPalClientId = async () => {
       const { data: clientId } = await axios.get('/api/config/paypal')
-      const script = document.createElement('script')
-      script.type = 'text/javascript'
-      script.src = `https://www.paypal.com/sdk/js?client-id=${clientId}`
-      script.async = true
-      script.onload = () => {
-        setSdkReady(true)
-      }
-      document.body.appendChild(script)
+      setPaypalClientId(clientId)
     }
 
     if (!order || successPay || successDeliver || order._id !== orderId) {
@@ -68,11 +62,7 @@ const OrderScreen = ({ match, history }) => {
       dispatch({ type: ORDER_DELIVER_RESET })
       dispatch(getOrderDetails(orderId))
     } else if (!order.isPaid) {
-      if (!window.paypal) {
-        addPayPalScript()
-      } else {
-        setSdkReady(true)
-      }
+      loadPayPalClientId()
     }
   }, [dispatch, orderId, successPay, successDeliver, order])
 
@@ -198,13 +188,27 @@ const OrderScreen = ({ match, history }) => {
               {!order.isPaid && (
                 <ListGroup.Item>
                   {loadingPay && <Loader />}
-                  {!sdkReady ? (
+                  {!paypalClientId ? (
                     <Loader />
                   ) : (
-                    <PayPalButton
-                      amount={order.totalPrice}
-                      onSuccess={successPaymentHandler}
-                    />
+                    <PayPalScriptProvider
+                      options={{ 'client-id': paypalClientId, currency: 'USD' }}
+                    >
+                      <PayPalButtons
+                        createOrder={(data, actions) =>
+                          actions.order.create({
+                            purchase_units: [
+                              { amount: { value: order.totalPrice } },
+                            ],
+                          })
+                        }
+                        onApprove={(data, actions) =>
+                          actions.order
+                            .capture()
+                            .then((details) => successPaymentHandler(details))
+                        }
+                      />
+                    </PayPalScriptProvider>
                   )}
                 </ListGroup.Item>
               )}

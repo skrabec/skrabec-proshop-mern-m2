@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@paypal/react-paypal-js": "^10.3.0",
     "@testing-library/jest-dom": "^4.2.4",
     "@testing-library/react": "^9.5.0",
     "@testing-library/user-event": "^7.2.1",
@@ -12,7 +13,6 @@
     "react-bootstrap": "^1.6.8",
     "react-dom": "^19.2.8",
     "react-helmet": "^6.1.0",
-    "react-paypal-button-v2": "^2.6.2",
     "react-redux": "^7.2.1",
     "react-router-bootstrap": "^0.25.0",
     "react-router-dom": "^5.3.4",
@@ -22,10 +22,6 @@
     "redux-thunk": "^2.3.0"
   },
   "overrides": {
-    "react-paypal-button-v2": {
-      "react": "$react",
-      "react-dom": "$react-dom"
-    },
     "react-redux": {
       "react": "$react"
     },
