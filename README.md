@@ -53,7 +53,7 @@ Node.js ESM (`"type": "module"`), so relative imports in `backend/` must include
 | Package | Version |
 | --- | --- |
 | express | `^4.17.1` |
-| mongoose | `^5.10.6` |
+| mongoose | `^8.24.3` |
 | jsonwebtoken | `^8.5.1` |
 | bcryptjs | `^2.4.3` |
 | express-async-handler | `^1.1.4` |
@@ -132,7 +132,7 @@ The repository also contains notes and tooling unrelated to the application: `m2
 ## Prerequisites
 
 - **Node.js and npm.** The project declares no `engines` field. This setup was verified on Node 20.10.0 with npm 10.2.4 on Windows; on Node 17+ the frontend needs the OpenSSL flag described below.
-- **MongoDB.** Any server that `mongoose@^5.10.6` can reach. The connection string is not hardcoded; you supply it as `MONGO_URI`. Verified against MongoDB 4.4. If you have Docker, `docker run -d -p 27017:27017 --name mongo mongo:4.4` is enough.
+- **MongoDB.** Any server that `mongoose@^8.24.3` can reach (the bundled driver needs MongoDB 4.0 or newer). The connection string is not hardcoded; you supply it as `MONGO_URI`. Verified against MongoDB 4.4. If you have Docker, `docker run -d -p 27017:27017 --name mongo mongo:4.4` is enough.
 - **A PayPal REST Client ID** — only needed to complete a payment on the order page. Every other screen works without it.
 
 ## Environment variables

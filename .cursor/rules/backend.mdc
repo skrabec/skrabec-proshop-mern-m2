@@ -1,5 +1,5 @@
 ---
-description: Express + Mongoose 5 API conventions for ProShop backend
+description: Express + Mongoose 8 API conventions for ProShop backend
 globs: backend/**/*.js
 alwaysApply: false
 ---
@@ -10,6 +10,6 @@ alwaysApply: false
 - ESM (`"type": "module"`): local imports **must** end in `.js` or Node throws `ERR_MODULE_NOT_FOUND`. Packages stay bare.
 - Wrap async controllers in `express-async-handler`. Fail with `res.status(…)` then `throw new Error('…')`. `@backend/middleware/errorMiddleware.js` returns `{ message, stack }` (no stack in production). Do not add `try/catch` inside those controllers: a swallowed error leaves status 200 or drops `message`. `db.js`, `seeder.js`, and `protect` already catch on purpose.
 - Comment handlers `@desc` / `@route` / `@access`. Chain `protect`, then `admin`, from `@backend/middleware/authMiddleware.js`. JWT: `Authorization: Bearer`, payload field `id`.
-- Mongoose 5: `timestamps: true`; delete with `.remove()`, not `deleteOne()`. Keep `useNewUrlParser`, `useUnifiedTopology`, `useCreateIndex` in `db.js` unless you also upgrade `mongoose`. `User` hashes in `pre('save')` and exposes `matchPassword`.
+- Mongoose 8: `timestamps: true`; delete a loaded document with `doc.deleteOne()` — `doc.remove()` was removed in v7. `mongoose.connect(MONGO_URI)` takes no options: `useNewUrlParser`, `useUnifiedTopology` and `useCreateIndex` are gone in v6+ and unknown options now throw `MongoParseError`. Indexes come from `autoIndex` (on by default), which builds the unique index on `users.email`. `User` hashes in `pre('save')` and exposes `matchPassword`.
 - Register `/top` and `/myorders` **before** `/:id` or Express treats `top` as an id. For verbs, open the file in `backend/routes/` — do not invent a second route table here.
 - `POST /api/products` creates a placeholder (`Sample name`, price `0`); real fields come from a later PUT. Uploads: `upload.single('image')` in `@backend/routes/uploadRoutes.js`, jpg/jpeg/png only, disk `uploads/`.
