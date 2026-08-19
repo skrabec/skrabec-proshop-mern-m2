@@ -5,19 +5,28 @@ alwaysApply: true
 
 # ProShop
 
-MERN shop from the Traversy course (classic Redux, not the v2 Toolkit rewrite). Product story and env names: `README.md`.
+MERN shop from the Traversy course (classic Redux, not the v2 Toolkit rewrite). Product story, env names, Docker, and troubleshooting: `README.md`. Declared versions live in the two `package.json` files — trust those over the README tech-stack table, which still lists React 16 and `react-paypal-button-v2`.
+
+## Stack (actual)
+
+- Backend: Express 4, Mongoose 8, Node ESM (`"type": "module"`)
+- Frontend: React 19, CRA `react-scripts@3.4.3` (webpack 4), React Router v5, classic Redux + thunk
+- PayPal: `@paypal/react-paypal-js` — do not reintroduce `react-paypal-button-v2`
 
 ## Commands
 
-- Install: `npm install` at repo root, then `cd frontend && npm install`
+- Install: `npm install` at repo root, then `cd frontend && npm install` (two trees; root install does not touch `frontend/node_modules`)
 - Dev: `npm run dev` (API :5000, UI :3000). API only: `npm run server`
+- Node 17+: set `NODE_OPTIONS=--openssl-legacy-provider` before `npm run dev` / `npm run client`
 - Seed: `npm run data:import` / `npm run data:destroy`
 - Build UI: `cd frontend && npm run build`
+- Docker: `docker compose up --build` then `docker compose exec api npm run data:import`
+- Do not run `npm audit fix --force` — it upgrades `react-scripts` past the pinned `3.4.3`
 
 ## Area rules
 
-- `.cursor/rules/backend.mdc` — when editing `backend/` (ESM `.js` imports, Mongoose 5, route order)
-- `.cursor/rules/frontend.mdc` — when editing screens, components, `App.js`, `index.js` (React 19, Router v5, PayPal)
+- `.cursor/rules/backend.mdc` — when editing `backend/` (ESM `.js` imports, Mongoose 8, route order)
+- `.cursor/rules/frontend.mdc` — when editing screens, components, `App.js`, `index.js` (React 19, Router v5, `@paypal/react-paypal-js`)
 - `.cursor/rules/redux.mdc` — when editing `store.js`, `actions/`, `reducers/`, `constants/` (thunk, not RTK)
 
 ## Architecture docs
@@ -27,8 +36,10 @@ MERN shop from the Traversy course (classic Redux, not the v2 Toolkit rewrite). 
 
 ## Unwritten Rules
 
-1. **After adding new MongoDB model** — update seed scripts in `backend/data/users.js` or `backend/data/products.js` and run `npm run data:destroy && npm run data:import`. Without this, test data won't load and local dev breaks. Not documented anywhere, only learned by broken dev env.
+1. **After adding a new MongoDB model** — update seed scripts in `backend/data/users.js` or `backend/data/products.js` and run `npm run data:destroy && npm run data:import`. Without this, test data won't load and local dev breaks.
 
-2. **Redux thunk pattern: always dispatch both start and success/error actions** — `useSelector` tracks loading state from reducer, but code never writes it explicitly. Check `frontend/src/actions/` for thunk pattern (dispatch start → await API → dispatch success). New features break if thunk doesn't follow this.
+2. **Redux thunk pattern: always dispatch both start and success/error actions** — `useSelector` tracks loading from the reducer. Check `frontend/src/actions/` (dispatch start → await API → dispatch success). New features break if the thunk skips either.
 
-3. 3. **Test-Driven Development (TDD): Red-Green-Refactor cycle** — Write tests **before or parallel** to implementation. Process: (1) **Red** — write a failing test that describes the desired behavior; (2) **Green** — write minimal code to make the test pass; (3) **Refactor** — improve code quality while keeping tests green. This applies to test frameworks (Page Objects, API Clients), not just product code. Benefits: more reliable test infrastructure, clearer API design, faster debugging, built-in documentation. Use Dependency Injection (fixtures), Factory pattern for test data, and Waiter/Polling for async assertions. All tests must pass after refactoring; never commit code with red tests.
+3. **Test-Driven Development (TDD): Red-Green-Refactor** — Write tests before or parallel to implementation: (1) Red — failing test; (2) Green — minimal pass; (3) Refactor while green. Applies to test infrastructure (Page Objects, API clients), not just product code. Never commit red tests.
+
+4. **Do not change `package.json` without a separate commit** — Never mix edits to the root or `frontend/package.json` (or their lockfiles) with feature, docs, or rule changes. If a dependency change is required, stop and commit it on its own first; do not bump, add, or remove packages as a side effect of other work.
