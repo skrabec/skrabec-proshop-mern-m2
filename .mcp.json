@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "proshop-orders": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "mcp/order-server.js"
+      ],
+      "env": {}
+    }
+  }
+}
