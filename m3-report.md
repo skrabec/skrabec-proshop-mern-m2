@@ -106,6 +106,86 @@
 
 ![Список инструментов в Inspector](mcp/inspector-tools.png)
 
+На скриншоте видны описания, но не JSON Schema, поэтому границы значений вынесены сюда отдельно —
+это дословный ответ сервера на `tools/list`, ограничения сверх типа выделены: `pattern` у `orderId`
+и `enum` у `action`, `method`, `targetStatus`.
+
+<details><summary>JSON Schema трёх инструментов, ответ сервера на tools/list</summary>
+
+```json
+{
+  "get_order_state": {
+    "type": "object",
+    "properties": {
+      "orderId": {
+        "type": "string",
+        "pattern": "^([0-9a-f]{24}|[0-9a-f]{6})$",
+        "description": "Order identifier: either the full 24-character MongoDB id, for example '65f1c2a4e8b41d00127f3a91', or just its last 6 characters, for example '7f3a91' — that is how orders are shown to people."
+      }
+    },
+    "required": ["orderId"],
+    "additionalProperties": false
+  },
+  "set_payment_method": {
+    "type": "object",
+    "properties": {
+      "orderId": {
+        "type": "string",
+        "pattern": "^([0-9a-f]{24}|[0-9a-f]{6})$",
+        "description": "Order identifier: either the full 24-character MongoDB id ... or just its last 6 characters."
+      },
+      "action": {
+        "type": "string",
+        "enum": ["set", "clear"],
+        "description": "What to do with the payment method: 'set' writes the value given in method, 'clear' removes the payment method and blocks the order from being paid until a new one is chosen."
+      },
+      "method": {
+        "type": "string",
+        "enum": ["PayPal", "Stripe"],
+        "description": "Payment method to write. Required when action is 'set', ignored when action is 'clear'. Case-sensitive: exactly 'PayPal' or 'Stripe'."
+      }
+    },
+    "required": ["orderId", "action"],
+    "additionalProperties": false
+  },
+  "update_order_status": {
+    "type": "object",
+    "properties": {
+      "orderId": {
+        "type": "string",
+        "pattern": "^([0-9a-f]{24}|[0-9a-f]{6})$",
+        "description": "Order identifier: either the full 24-character MongoDB id ... or just its last 6 characters."
+      },
+      "targetStatus": {
+        "type": "string",
+        "enum": ["new", "paid", "delivered"],
+        "description": "Status the order must end up in. 'paid' requires a payment method to be set first. 'delivered' is only reachable from 'paid'. 'new' is never reachable: it is listed here only so that an attempt to roll an order back is answered with an explanation instead of a schema error."
+      }
+    },
+    "required": ["orderId", "targetStatus"],
+    "additionalProperties": false
+  }
+}
+```
+
+</details>
+
+Что схема отсекает сама, до кода (проверено вызовами через stdio):
+
+```
+tools/call update_order_status {"orderId": "7f3a91", "targetStatus": "shipped"}
+-> MCP error -32602: Input validation error: Invalid enum value.
+   Expected 'new' | 'paid' | 'delivered', received 'shipped' at targetStatus
+
+tools/call set_payment_method {"orderId": "7f3a91", "action": "set", "method": "paypal"}
+-> MCP error -32602: Input validation error: Invalid enum value.
+   Expected 'PayPal' | 'Stripe', received 'paypal' at method
+
+tools/call get_order_state {"orderId": "ZZZ"}
+-> MCP error -32602: Input validation error: Order id must be the full 24-character hex id
+   or its last 6 characters at orderId
+```
+
 ## Прогон 1: тестовый сценарий
 
 **Промпт:**
