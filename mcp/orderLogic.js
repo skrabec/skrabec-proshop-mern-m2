@@ -95,7 +95,7 @@ export function assertTransitionAllowed(order, targetStatus) {
   if (current === targetStatus) {
     throw new OrderRuleError(
       `Order ${id} is already '${current}', so there is nothing to change. ` +
-        `Call get_order_state if you only need to confirm the current state.`,
+        `Call read_order_state if you only need to confirm the current state.`,
       'SAME_STATUS'
     )
   }
@@ -119,8 +119,8 @@ export function assertTransitionAllowed(order, targetStatus) {
 
   if (current === 'new' && targetStatus === 'delivered') {
     const next = order.paymentMethod
-      ? `Its payment method is already set to '${order.paymentMethod}', so call update_order_status with targetStatus 'paid' first, then repeat this call.`
-      : `It has no payment method yet, so call set_payment_method (action 'set', method 'PayPal' or 'Stripe') first, then update_order_status to 'paid', and only then to 'delivered'.`
+      ? `Its payment method is already set to '${order.paymentMethod}', so call transition_order_status with targetStatus 'paid' first, then repeat this call.`
+      : `It has no payment method yet, so call set_order_payment_method (action 'set', method 'PayPal' or 'Stripe') first, then transition_order_status to 'paid', and only then to 'delivered'.`
     throw new OrderRuleError(
       `Transition 'new' -> 'delivered' is forbidden for order ${id}: an unpaid order is never delivered. ${next}`,
       'FORBIDDEN_TRANSITION'
@@ -131,7 +131,7 @@ export function assertTransitionAllowed(order, targetStatus) {
     throw new OrderRuleError(
       `Transition 'new' -> 'paid' is forbidden for order ${id}: the order has no payment method, ` +
         `and an order is not paid until one is chosen. ` +
-        `Call set_payment_method with action 'set' and method 'PayPal' or 'Stripe', then repeat this call.`,
+        `Call set_order_payment_method with action 'set' and method 'PayPal' or 'Stripe', then repeat this call.`,
       'MISSING_DEPENDENCY'
     )
   }

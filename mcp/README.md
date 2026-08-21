@@ -24,7 +24,7 @@ stdio-сервер с рабочим каталогом проекта, а са�
 
 Пин `@1` обязателен: без него `npx` поднимет Inspector V2 с другим интерфейсом.
 
-**Инструменты:** `get_order_state`, `set_payment_method`, `update_order_status`
+**Инструменты:** `read_order_state`, `set_order_payment_method`, `transition_order_status`
 
 **Источник данных:** [data/orders.json](data/orders.json) — четыре заказа, написаны руками.
 MongoDB для сервера не нужна: `backend/seeder.js` заказы удаляет и ни одного не создаёт, поэтому

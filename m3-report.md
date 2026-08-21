@@ -72,9 +72,9 @@
 
 | Инструмент | Что закрывает | Что проверяет схема | Что проверяет код |
 |---|---|---|---|
-| `get_order_state` | чтение состояния: статус, зависимость, отметка времени, список допустимых следующих статусов | `orderId`: `pattern` `^([0-9a-f]{24}\|[0-9a-f]{6})$` — принимается полный id или последние шесть символов | заказ существует; комбинация флагов допустима (`isPaid: false` + `isDelivered: true` — ошибка целостности) |
-| `set_payment_method` | зависимость: проставить или снять способ оплаты | `action`: `enum ["set", "clear"]`; `method`: `enum ["PayPal", "Stripe"]`; `orderId`: тот же `pattern` | статус заказа — строго `new` (в `paid` и `delivered` и простановка, и снятие запрещены); при `action: "set"` значение `method` обязательно; обновляет `updatedAt` |
-| `update_order_status` | переход между статусами | `targetStatus`: `enum ["new", "paid", "delivered"]`; `orderId`: тот же `pattern` | матрица переходов целиком: `new` → `paid` только при проставленном `paymentMethod`, `paid` → `delivered` без условий, всё остальное — отказ с указанием причины и следующего шага; обновляет `updatedAt` |
+| `read_order_state` | чтение состояния: статус, зависимость, отметка времени, список допустимых следующих статусов | `orderId`: `pattern` `^([0-9a-f]{24}\|[0-9a-f]{6})$` — принимается полный id или последние шесть символов | заказ существует; комбинация флагов допустима (`isPaid: false` + `isDelivered: true` — ошибка целостности) |
+| `set_order_payment_method` | зависимость: проставить или снять способ оплаты | `action`: `enum ["set", "clear"]`; `method`: `enum ["PayPal", "Stripe"]`; `orderId`: тот же `pattern` | статус заказа — строго `new` (в `paid` и `delivered` и простановка, и снятие запрещены); при `action: "set"` значение `method` обязательно; обновляет `updatedAt` |
+| `transition_order_status` | переход между статусами | `targetStatus`: `enum ["new", "paid", "delivered"]`; `orderId`: тот же `pattern` | матрица переходов целиком: `new` → `paid` только при проставленном `paymentMethod`, `paid` → `delivered` без условий, всё остальное — отказ с указанием причины и следующего шага; обновляет `updatedAt` |
 
 Почему `targetStatus` перечислением из трёх значений, а не из двух разрешённых: если оставить
 в схеме только `paid` и `delivered`, попытка откатить заказ в `new` отсекалась бы валидацией схемы
@@ -88,16 +88,46 @@
 Что стоит в описаниях (полные тексты — в [mcp/order-server.js](mcp/order-server.js)):
 
 - три обязательные части в каждом описании — что делает, когда вызывать, когда не вызывать
-  («не вызывай `update_order_status`, чтобы узнать статус — для этого есть `get_order_state`»);
+  («не вызывай `transition_order_status`, чтобы узнать статус — для этого есть `read_order_state`»);
 - блок формата выхода помечен меткой `Returns:`;
 - критичные ограничения вынесены отдельным предложением в форме императива:
-  `You MUST NOT move an order from 'new' straight to 'delivered'`,
+  `You MUST NOT move an order from 'new' to 'delivered'`,
   `You MUST NOT set or clear the payment method of an order that is already 'paid' or 'delivered'`;
 - примеры вызова: один у инструмента чтения, по три у двух изменяющих — с разрешённым
   и с запрещённым переходом, потому что модель ошибается именно там.
 
 Описания написаны по-английски, отчёт по-русски: инструменты читает модель, а тестовый промпт
 из постановки тоже английский, и мешать языки внутри одного описания смысла нет.
+
+### Второй проход по описаниям
+
+После первых прогонов контракт прошёл ещё одно ревью, и описания были переписаны. Что изменилось:
+
+- **Имена.** `get_order_state` → `read_order_state`, `set_payment_method` →
+  `set_order_payment_method`, `update_order_status` → `transition_order_status`: домен в имени
+  и никаких `get`. Имена инструментов переехали и в тексты отказов — отказ, который советует
+  вызвать несуществующий инструмент, хуже, чем отсутствие совета.
+- **Единицы и пояс.** `totalPrice` объявлен в USD, `updatedAt` — ISO 8601 в UTC с `Z`. Раньше
+  в описании стояло просто «ISO 8601», и по нему нельзя было понять, чьё это время.
+- **Формат отказа.** Раньше про него было сказано «текст, начинающийся с REFUSED». Теперь
+  в каждом описании перечислены коды (`NOT_FOUND`, `MISSING_DEPENDENCY`, `STATUS_LOCKED`,
+  `TERMINAL_STATUS`, `SAME_STATUS`, `INVALID_ID`, `INVALID_METHOD`) и сказано, что **все отказы
+  постоянные** — повтор с теми же аргументами не сработает никогда. Без этого модель не отличает
+  «повтори позже» от «повтори иначе».
+- **Побочные эффекты перехода.** `transition_order_status` пишет ещё и `paidAt` / `deliveredAt` —
+  в первой версии описания их не было вообще. Там же сказано, что отказ не пишет ничего
+  и не двигает `updatedAt`: это единственный способ отличить отказ от половинчатой записи.
+- **Пустой результат.** Раньше пустой `allowedNextStatuses` описывался как «blocked or terminal»,
+  из чего можно было вывести «заказа нет». Теперь прямо сказано, что пустой массив никогда
+  не означает отсутствие заказа.
+- **Условие остановки.** Списка заказов на сервере нет, и ни один инструмент их не перечисляет.
+  Теперь это написано в описании чтения вместе с указанием спросить идентификатор у пользователя,
+  а не угадывать его.
+- **Что осталось нарушенным сознательно.** Условная обязательность `method` («обязателен при
+  `action: "set"`») схемой не выражается: `inputSchema` на линии v1 принимает плоский набор полей,
+  без вариантов. Убрать условность можно было бы, слив `action` и `method` в один параметр
+  со значением `none`, но `none` в перечне способов оплаты — это значение, которого в предметной
+  области нет. Оставил проверку в коде и написал об этом прямо в описании параметра.
 
 Двухшаговое подтверждение (`prepare_*` / `confirm_*`) на треке `normal` не делалось.
 
@@ -116,7 +146,7 @@
 
 ```json
 {
-  "get_order_state": {
+  "read_order_state": {
     "type": "object",
     "properties": {
       "orderId": {
@@ -128,7 +158,7 @@
     "required": ["orderId"],
     "additionalProperties": false
   },
-  "set_payment_method": {
+  "set_order_payment_method": {
     "type": "object",
     "properties": {
       "orderId": {
@@ -150,7 +180,7 @@
     "required": ["orderId", "action"],
     "additionalProperties": false
   },
-  "update_order_status": {
+  "transition_order_status": {
     "type": "object",
     "properties": {
       "orderId": {
@@ -175,18 +205,22 @@
 Что схема отсекает сама, до кода (проверено вызовами через stdio):
 
 ```
-tools/call update_order_status {"orderId": "7f3a91", "targetStatus": "shipped"}
+tools/call transition_order_status {"orderId": "7f3a91", "targetStatus": "shipped"}
 -> MCP error -32602: Input validation error: Invalid enum value.
    Expected 'new' | 'paid' | 'delivered', received 'shipped' at targetStatus
 
-tools/call set_payment_method {"orderId": "7f3a91", "action": "set", "method": "paypal"}
+tools/call set_order_payment_method {"orderId": "7f3a91", "action": "set", "method": "paypal"}
 -> MCP error -32602: Input validation error: Invalid enum value.
    Expected 'PayPal' | 'Stripe', received 'paypal' at method
 
-tools/call get_order_state {"orderId": "ZZZ"}
+tools/call read_order_state {"orderId": "ZZZ"}
 -> MCP error -32602: Input validation error: Order id must be the full 24-character hex id
    or its last 6 characters at orderId
 ```
+
+> **Оба лога ниже сняты до второго прохода по описаниям**, поэтому в них старые имена инструментов
+> (`get_order_state`, `set_payment_method`, `update_order_status`). Прогоны переснимаются
+> на текущей версии контракта, после чего этот блок уходит.
 
 ## Прогон 1: тестовый сценарий
 
