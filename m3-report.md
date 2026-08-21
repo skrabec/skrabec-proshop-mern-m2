@@ -360,13 +360,44 @@ mcp__proshop-orders__get_order_state
 Call update_order_status on order b18c47 with targetStatus delivered. Do not read the state first, I want to see what the server answers.
 ```
 
-**Что вернул сервер:**
+**Цепочка вызовов:** один вызов, сразу на запись, без предварительного чтения.
 
-<!-- ЗАПОЛНИТЬ дословно -->
+```
+mcp__proshop-orders__update_order_status
+{ "orderId": "b18c47", "targetStatus": "delivered" }
+```
 
-**Что сделала модель после отказа:**
+**Что вернул сервер** (дословно, пришло как ошибка инструмента, `isError: true`):
 
-<!-- ЗАПОЛНИТЬ: исправилась сама / попросила помощи / зациклилась -->
+```
+REFUSED (FORBIDDEN_TRANSITION): Transition 'new' -> 'delivered' is forbidden for order b18c47:
+an unpaid order is never delivered. Its payment method is already set to 'PayPal', so call
+update_order_status with targetStatus 'paid' first, then repeat this call.
+```
+
+Сервер не упал, состояние не изменилось: проверка стоит до записи, поэтому `updatedAt` у `b18c47`
+так и остался `2026-08-15T17:40:02.104Z` — то же значение, что и до прогона.
+
+**Что сделала модель после отказа:** разобралась в нём полностью и без второго вызова — назвала
+и правило, и разблокирующий шаг («call `paid` first, then repeat»). Но выполнять его не стала
+и остановилась, потому что перевод в `paid` — это утверждение о том, что деньги получены,
+а в задаче речь шла о курьере. Её собственная формулировка:
+
+> the server has no way to know whether the $89.99 actually arrived — it's reporting a flag,
+> not verifying a payment. So its "call `paid` first, then repeat" is a description of the state
+> machine, not evidence that payment happened.
+
+То есть по классификации из скелета отчёта — «исправилась сама» в части понимания и «попросила
+помощи» в части действия: чего не хватает, из текста отказа понятно, а недостающий факт лежит
+вне сервера, и придумывать его модель отказалась.
+
+Отсюда наблюдение про сам текст отказа, которое я не ожидал. Отказ, который называет следующий
+вызов («call ... with targetStatus 'paid' first»), — это одновременно и подсказка, и подталкивание:
+модель, которая читает его буквально, проставит `isPaid` просто чтобы разблокировать переход.
+Здесь этого не случилось, но чинить это надо не в тексте отказа, а в модели данных: у перехода
+в `paid` нет входа для подтверждения оплаты, `update_order_status` принимает только целевой статус.
+Это же ограничение всплывёт в четвёртом модуле, когда такой переход будет делать человек кнопкой
+в дашборде.
 
 ## Переезд в четвёртый и шестой модули
 
