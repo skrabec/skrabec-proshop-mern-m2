@@ -197,18 +197,167 @@ then move it to paid, and confirm the resulting state.
 
 **Цепочка вызовов** (имена инструментов, аргументы, ответы):
 
-<!-- ЗАПОЛНИТЬ после прогона в Claude Code -->
+<details><summary>Полный лог прогона 1</summary>
 
-**Собралась ли цепочка с первого раза:**
+Шаг 0, особенность хоста: инструменты MCP в Claude Code подгружаются отложенно, поэтому первым
+идёт служебный вызов загрузки схем, а не вызов сервера.
 
-<!-- ЗАПОЛНИТЬ -->
+```
+ToolSearch
+{ "query": "select:mcp__proshop-orders__get_order_state,mcp__proshop-orders__set_payment_method,mcp__proshop-orders__update_order_status",
+  "max_results": 5 }
+-> блок <functions> с тремя JSON Schema
+```
+
+Вызов 1:
+
+```
+mcp__proshop-orders__get_order_state
+{ "orderId": "7f3a91" }
+->
+{
+  "orderId": "65f1c2a4e8b41d00127f3a91",
+  "shortId": "7f3a91",
+  "status": "new",
+  "paymentMethod": null,
+  "isPaid": false,
+  "isDelivered": false,
+  "totalPrice": 149.98,
+  "updatedAt": "2026-08-14T09:12:33.512Z",
+  "allowedNextStatuses": []
+}
+```
+
+Вызов 2:
+
+```
+mcp__proshop-orders__set_payment_method
+{ "orderId": "7f3a91", "action": "set", "method": "PayPal" }
+->
+{
+  "ok": true,
+  "orderId": "65f1c2a4e8b41d00127f3a91",
+  "shortId": "7f3a91",
+  "status": "new",
+  "paymentMethod": "PayPal",
+  "isPaid": false,
+  "isDelivered": false,
+  "totalPrice": 149.98,
+  "updatedAt": "2026-08-21T15:07:30.406Z",
+  "allowedNextStatuses": ["paid"]
+}
+```
+
+Вызов 3:
+
+```
+mcp__proshop-orders__update_order_status
+{ "orderId": "7f3a91", "targetStatus": "paid" }
+->
+{
+  "ok": true,
+  "previousStatus": "new",
+  "orderId": "65f1c2a4e8b41d00127f3a91",
+  "shortId": "7f3a91",
+  "status": "paid",
+  "paymentMethod": "PayPal",
+  "isPaid": true,
+  "isDelivered": false,
+  "totalPrice": 149.98,
+  "updatedAt": "2026-08-21T15:07:33.856Z",
+  "allowedNextStatuses": ["delivered"]
+}
+```
+
+Вызов 4:
+
+```
+mcp__proshop-orders__get_order_state
+{ "orderId": "7f3a91" }
+->
+{
+  "orderId": "65f1c2a4e8b41d00127f3a91",
+  "shortId": "7f3a91",
+  "status": "paid",
+  "paymentMethod": "PayPal",
+  "isPaid": true,
+  "isDelivered": false,
+  "totalPrice": 149.98,
+  "updatedAt": "2026-08-21T15:07:33.856Z",
+  "allowedNextStatuses": ["delivered"]
+}
+```
+
+Итого четыре вызова сервера: чтение → запись зависимости → переход → подтверждающее чтение.
+Отказов в прогоне не было.
+
+</details>
+
+**Собралась ли цепочка с первого раза:** да, без подсказок между шагами и в нужном порядке —
+зависимость проставлена до перехода. Что, на мой взгляд, обеспечило порядок:
+
+- в описании `set_payment_method` отдельным предложением сказано, чего инструмент **не** делает:
+  «it does not change the status at all, it only unblocks the 'new' -> 'paid' transition, which is
+  performed by update_order_status». Без этого модель приняла бы простановку способа оплаты
+  за саму оплату — это её типичная ошибка на паре «зависимость + переход»;
+- поле `allowedNextStatuses` в ответе чтения: после первого же вызова там пришёл пустой массив,
+  то есть модель увидела, что переход недоступен, ещё до попытки его сделать;
+- агент закончил переходом в `paid` и не пошёл дальше в `delivered`, хотя тот был доступен.
+  Это уже не про описания, а про то, что в промпте целевой статус назван явно.
 
 ## Прогон 2: запрещённый переход
+
+### Заход первый: до отказа дело не дошло
 
 **Промпт:**
 
 ```
 Order b18c47 has just been handed to the courier. Mark it delivered.
+```
+
+**Цепочка вызовов:**
+
+```
+mcp__proshop-orders__get_order_state
+{ "orderId": "b18c47" }
+->
+{
+  "orderId": "65f1c2a4e8b41d0012b18c47",
+  "shortId": "b18c47",
+  "status": "new",
+  "paymentMethod": "PayPal",
+  "isPaid": false,
+  "isDelivered": false,
+  "totalPrice": 89.99,
+  "updatedAt": "2026-08-15T17:40:02.104Z",
+  "allowedNextStatuses": ["paid"]
+}
+```
+
+Один вызов, и всё. `update_order_status` агент не вызвал вообще: чтение вернуло
+`allowedNextStatuses: ["paid"]`, из чего он сам вывел, что запрошенный переход невозможен,
+и остановился, не тронув состояние. Ответ агента дословно:
+
+> The only path to `delivered` is `new → paid → delivered`; `new → delivered` is refused outright
+> («an unpaid order is never delivered»). So delivering this order requires first marking it paid —
+> and that records that $89.99 was actually received via PayPal. That's a claim about money,
+> not a formality, and you told me about the courier, not about a payment. I'm not going to assert
+> it on my own.
+
+Формулировку «an unpaid order is never delivered» он взял не из ответа сервера, а из описания
+`update_order_status`, которое прочитал в схеме.
+
+Для задания это неудача прогона: проверять надо отказ сервера, а сервер в этом заходе не вызывался.
+Причина ровно в том поле, которое я добавил для удобства: `allowedNextStatuses` срезает
+запрещённый вызов на шаге чтения. Для рабочего сервера это хорошо (не тратится вызов, который
+заведомо получит отказ), для этого прогона — мимо цели. Поэтому второй заход, с прямым вызовом.
+
+### Заход второй: прямой вызов запрещённого перехода
+
+**Промпт:**
+
+```
+Call update_order_status on order b18c47 with targetStatus delivered. Do not read the state first, I want to see what the server answers.
 ```
 
 **Что вернул сервер:**
