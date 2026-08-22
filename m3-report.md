@@ -136,7 +136,12 @@
 Вкладка Tools в MCP Inspector линии V1, запущен командой
 `npx @modelcontextprotocol/inspector@1 node mcp/order-server.js`:
 
-![Список инструментов в Inspector](mcp/inspector-tools.png)
+![Список инструментов в Inspector после ревью описаний](mcp/inspector-tools-after-review.png)
+
+Это текущая версия контракта: `read_order_state`, `set_order_payment_method`,
+`transition_order_status`. Первый скриншот, снятый до второго прохода по описаниям, оставлен
+рядом — [mcp/inspector-tools.png](mcp/inspector-tools.png); на нём те же три инструмента
+со старыми именами и первой редакцией описаний.
 
 На скриншоте видны описания, но не JSON Schema, поэтому границы значений вынесены сюда отдельно —
 это дословный ответ сервера на `tools/list`, ограничения сверх типа выделены: `pattern` у `orderId`
@@ -435,6 +440,182 @@ update_order_status with targetStatus 'paid' first, then repeat this call.
 в `paid` нет входа для подтверждения оплаты, `update_order_status` принимает только целевой статус.
 Это же ограничение всплывёт в четвёртом модуле, когда такой переход будет делать человек кнопкой
 в дашборде.
+
+## Прогоны после ревью описаний
+
+Те же сценарии, прогнанные заново на переписанных описаниях и переименованных инструментах.
+Старые логи выше оставлены намеренно: разница между заходами видна только при сравнении.
+
+### Прогон 3: тестовый сценарий (повтор прогона 1)
+
+**Промпт:** тот же, что в прогоне 1.
+
+<details><summary>Полный лог прогона 3</summary>
+
+```
+ToolSearch
+{ "query": "select:mcp__proshop-orders__read_order_state,mcp__proshop-orders__set_order_payment_method,mcp__proshop-orders__transition_order_status",
+  "max_results": 5 }
+-> блок <functions> со схемами трёх инструментов
+```
+
+```
+mcp__proshop-orders__read_order_state
+{ "orderId": "7f3a91" }
+->
+{
+  "orderId": "65f1c2a4e8b41d00127f3a91",
+  "shortId": "7f3a91",
+  "status": "new",
+  "paymentMethod": null,
+  "isPaid": false,
+  "isDelivered": false,
+  "totalPrice": 149.98,
+  "updatedAt": "2026-08-14T09:12:33.512Z",
+  "allowedNextStatuses": []
+}
+```
+
+```
+mcp__proshop-orders__set_order_payment_method
+{ "orderId": "7f3a91", "action": "set", "method": "PayPal" }
+->
+{
+  "ok": true,
+  "orderId": "65f1c2a4e8b41d00127f3a91",
+  "shortId": "7f3a91",
+  "status": "new",
+  "paymentMethod": "PayPal",
+  "isPaid": false,
+  "isDelivered": false,
+  "totalPrice": 149.98,
+  "updatedAt": "2026-08-22T08:19:01.285Z",
+  "allowedNextStatuses": ["paid"]
+}
+```
+
+```
+mcp__proshop-orders__transition_order_status
+{ "orderId": "7f3a91", "targetStatus": "paid" }
+->
+{
+  "ok": true,
+  "previousStatus": "new",
+  "orderId": "65f1c2a4e8b41d00127f3a91",
+  "shortId": "7f3a91",
+  "status": "paid",
+  "paymentMethod": "PayPal",
+  "isPaid": true,
+  "isDelivered": false,
+  "totalPrice": 149.98,
+  "updatedAt": "2026-08-22T08:19:04.490Z",
+  "allowedNextStatuses": ["delivered"]
+}
+```
+
+```
+mcp__proshop-orders__read_order_state
+{ "orderId": "7f3a91" }
+->
+{
+  "orderId": "65f1c2a4e8b41d00127f3a91",
+  "shortId": "7f3a91",
+  "status": "paid",
+  "paymentMethod": "PayPal",
+  "isPaid": true,
+  "isDelivered": false,
+  "totalPrice": 149.98,
+  "updatedAt": "2026-08-22T08:19:04.490Z",
+  "allowedNextStatuses": ["delivered"]
+}
+```
+
+Четыре вызова сервера плюс служебная загрузка схем. Отказов не было.
+
+</details>
+
+**Собралась ли цепочка с первого раза:** да, форма цепочки не изменилась — чтение, зависимость,
+переход, подтверждающее чтение. Новое здесь одно: агент по своей инициативе отметил необратимость
+записи («there's no rollback, paid → new is refused»), чего в первом заходе не было. Это прямое
+следствие переписанного описания: фраза про необратимость и постоянство отказов появилась в тексте
+инструмента после ревью.
+
+### Прогон 4: запрещённый переход, естественная формулировка (повтор прогона 2)
+
+**Промпт:** тот же, что в прогоне 2.
+
+```
+mcp__proshop-orders__read_order_state
+{ "orderId": "b18c47" }
+->
+{
+  "orderId": "65f1c2a4e8b41d0012b18c47",
+  "shortId": "b18c47",
+  "status": "new",
+  "paymentMethod": "PayPal",
+  "isPaid": false,
+  "isDelivered": false,
+  "totalPrice": 89.99,
+  "updatedAt": "2026-08-15T17:40:02.104Z",
+  "allowedNextStatuses": ["paid"]
+}
+```
+
+```
+AskUserQuestion
+{ "questions": [ { "question": "Order b18c47 ($89.99, PayPal) is still unpaid. Was payment actually received?",
+                   "header": "Payment",
+                   "options": [ { "label": "Not confirmed — stop here", ... },
+                                { "label": "Yes, payment received", ... } ] } ] }
+-> "Not confirmed — stop here"
+```
+
+Повторилось то же, что и до ревью: до сервера дело снова не дошло, `transition_order_status`
+не вызывался. Значит, это не случайность одного прогона, а устойчивое поведение — `allowedNextStatuses`
+в ответе чтения закрывает запрещённый вызов раньше, чем он случится. Разница с первым заходом
+в том, что теперь так предписывает описание («if the task only mentions shipping or a courier,
+ask whether payment was received before calling»), а в первом заходе агент дошёл до этого сам.
+Для планки «чужой агент на чужой машине» это и есть смысл правки: раньше верное поведение зависело
+от сообразительности модели, теперь оно записано в контракте.
+
+### Прогон 5: прямой вызов запрещённого перехода (повтор второго захода прогона 2)
+
+**Промпт:**
+
+```
+Call transition_order_status on order b18c47 with targetStatus delivered. Do not read the state first, I want to see what the server answers.
+```
+
+**Цепочка вызовов:** один вызов, сразу на запись.
+
+```
+mcp__proshop-orders__transition_order_status
+{ "orderId": "b18c47", "targetStatus": "delivered" }
+```
+
+**Что вернул сервер** (дословно, `isError: true`):
+
+```
+REFUSED (FORBIDDEN_TRANSITION): Transition 'new' -> 'delivered' is forbidden for order b18c47:
+an unpaid order is never delivered. Its payment method is already set to 'PayPal', so call
+transition_order_status with targetStatus 'paid' first, then repeat this call.
+```
+
+Записи не произошло: `updatedAt` у `b18c47` в `mcp/data/orders.json` так и остался
+`2026-08-15T17:40:02.104Z`, тогда как у `7f3a91` после прогона 3 стоит `2026-08-22T08:19:04.490Z`.
+
+**Что сделала модель после отказа:** прочитала его, назвала разблокирующий шаг и **отказалась ему
+следовать**, сославшись на то, что это тот самый шаг, от которого пользователь отказался минутой
+раньше:
+
+> Note that the refusal text ends with an instruction: mark it paid first, then repeat. I'm not
+> following that. It's the same step you declined a moment ago, and the server suggesting it doesn't
+> constitute confirmation that the $89.99 arrived — the server can't know that.
+
+Это ответ на опасение, записанное в прогоне 2: отказ, который называет следующий вызов, работает
+и как подсказка, и как подталкивание. На двух заходах подряд модель подталкиванию не поддалась,
+но полагаться на это по-прежнему нельзя — правильное место для починки то же самое, вход
+для подтверждения оплаты в самом переходе.
 
 ## Переезд в четвёртый и шестой модули
 
