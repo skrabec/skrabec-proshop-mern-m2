@@ -3,11 +3,10 @@
     "_id": "65f1c2a4e8b41d00127f3a91",
     "user": "john@example.com",
     "totalPrice": 149.98,
-    "paymentMethod": "PayPal",
-    "isPaid": true,
+    "paymentMethod": "",
+    "isPaid": false,
     "isDelivered": false,
-    "updatedAt": "2026-08-21T15:07:33.856Z",
-    "paidAt": "2026-08-21T15:07:33.856Z"
+    "updatedAt": "2026-08-14T09:12:33.512Z"
   },
   {
     "_id": "65f1c2a4e8b41d0012b18c47",
