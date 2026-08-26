@@ -6,17 +6,37 @@
 
 ## Карта проекта
 
-- Фронтенд: <React + Vite / Next.js / Django templates / Blazor / фронтенда нет>
-- Стилизация: <Tailwind / CSS-модули / Bootstrap / свои стили>
-- Библиотека компонентов: <shadcn/ui / MUI / Ant Design / своя / нет>
-- Маршрут админки: </admin/dashboard / /manage/entities / своего нет, будет создан>
-- Проверка прав администратора: <userInfo.isAdmin / request.user.is_staff / роль в JWT /
-  аутентификации в проекте нет, ставлю заглушку>
-- Где лежит файл правил агента: <CLAUDE.md / AGENTS.md / .cursor/rules/ /
-  .github/copilot-instructions.md>
-- Где лежат скиллы агента: <.claude/skills/ / .codex/skills/ / .github/skills/>
-- Сущность из модуля 3: <название, три статуса, что взято сверх ядра>
-- Откуда дашборд берёт данные: <тот же бэкенд / отдельный фронтенд плюс HTTP-слой / JSON-файл>
+- Фронтенд: React 19 на Create React App (`react-scripts` 3.4.3, webpack 4), не Vite и не Next.
+  React Router v5, классический Redux (`createStore` + `redux-thunk`), код в `frontend/src/`
+- Стилизация: Bootstrap 4, вендорённый файл темы [frontend/src/bootstrap.min.css](frontend/src/bootstrap.min.css)
+  (подключён в [frontend/src/index.js:5](frontend/src/index.js:5)) плюс свои правила в
+  [frontend/src/index.css](frontend/src/index.css). Ни Tailwind, ни CSS-модулей, ни CSS-переменных сейчас нет
+- Библиотека компонентов: `react-bootstrap` 1.6.x (API Bootstrap 4) плюс свои обёртки в
+  `frontend/src/components/` (`Loader`, `Message`, `Paginate`, `Rating`, `FormContainer`, …)
+- Маршрут админки: своего дашборда нет, будет создан `/admin/dashboard`. Существующие
+  админские экраны: `/admin/orderlist`, `/admin/productlist`, `/admin/userlist`
+  ([frontend/src/App.js:37](frontend/src/App.js:37))
+- Проверка прав администратора: `userInfo.isAdmin` из `state.userLogin` (гидрируется из
+  localStorage в `store.js`); экраны редиректят на `/login`, если флага нет
+  ([frontend/src/screens/OrderListScreen.js:19](frontend/src/screens/OrderListScreen.js:19)).
+  На бэкенде цепочка `protect` + `admin` из
+  [backend/middleware/authMiddleware.js](backend/middleware/authMiddleware.js)
+- Где лежит файл правил агента: [CLAUDE.md](CLAUDE.md) в корне (основной), рядом
+  [RULES.md](RULES.md) и четыре файла Cursor: [.cursor/rules/](.cursor/rules/)
+  (`project.mdc`, `backend.mdc`, `frontend.mdc`, `redux.mdc`). `AGENTS.md` и
+  `.github/copilot-instructions.md` в проекте нет
+- Файлы агентов-ролей: нет, каталога `.claude/` в репозитории пока не существует
+- Только advanced, где лежат скиллы агента: `.claude/skills/` (среда Claude Code, каталог
+  будет создан; на normal-треке скиллы не обязательны)
+- Сущность из модуля 3: заказ `Order` ([backend/models/orderModel.js](backend/models/orderModel.js)).
+  Три статуса: `new` / `paid` / `delivered`, отдельного поля нет, статус вычисляется из пары
+  флагов `isPaid` / `isDelivered`. Сверх ядра взята зависимость `paymentMethod` (`PayPal` /
+  `Stripe`), менять и снимать её можно только пока заказ в `new`. Подробности и таблицы
+  инвариантов в [m3-report.md](m3-report.md)
+- Откуда дашборд берёт данные: тот же бэкенд, `GET /api/orders` (`protect` + `admin`,
+  [backend/routes/orderRoutes.js:13](backend/routes/orderRoutes.js:13)) через обычный
+  redux-thunk. JSON-файл `mcp/data/orders.json` служит источником только для MCP-сервера
+  модуля 3 и в дашборде не используется
 
 ## Инструменты
 
