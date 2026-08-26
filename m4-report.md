@@ -3,60 +3,72 @@
 Уровень: normal
 Ветка: A, фронтенд был 
 
-
 ## Карта проекта
 
 - Фронтенд: React 19 на Create React App (`react-scripts` 3.4.3, webpack 4), не Vite и не Next.
-  React Router v5, классический Redux (`createStore` + `redux-thunk`), код в `frontend/src/`
+React Router v5, классический Redux (`createStore` + `redux-thunk`), код в `frontend/src/`
 - Стилизация: Bootstrap 4, вендорённый файл темы [frontend/src/bootstrap.min.css](frontend/src/bootstrap.min.css)
-  (подключён в [frontend/src/index.js:5](frontend/src/index.js:5)) плюс свои правила в
-  [frontend/src/index.css](frontend/src/index.css). Ни Tailwind, ни CSS-модулей, ни CSS-переменных сейчас нет
+(подключён в [frontend/src/index.js:5](frontend/src/index.js:5)) плюс свои правила в
+[frontend/src/index.css](frontend/src/index.css). Ни Tailwind, ни CSS-модулей, ни CSS-переменных сейчас нет
 - Библиотека компонентов: `react-bootstrap` 1.6.x (API Bootstrap 4) плюс свои обёртки в
-  `frontend/src/components/` (`Loader`, `Message`, `Paginate`, `Rating`, `FormContainer`, …)
+`frontend/src/components/` (`Loader`, `Message`, `Paginate`, `Rating`, `FormContainer`, …)
 - Маршрут админки: своего дашборда нет, будет создан `/admin/dashboard`. Существующие
-  админские экраны: `/admin/orderlist`, `/admin/productlist`, `/admin/userlist`
-  ([frontend/src/App.js:37](frontend/src/App.js:37))
+админские экраны: `/admin/orderlist`, `/admin/productlist`, `/admin/userlist`
+([frontend/src/App.js:37](frontend/src/App.js:37))
 - Проверка прав администратора: `userInfo.isAdmin` из `state.userLogin` (гидрируется из
-  localStorage в `store.js`); экраны редиректят на `/login`, если флага нет
-  ([frontend/src/screens/OrderListScreen.js:19](frontend/src/screens/OrderListScreen.js:19)).
-  На бэкенде цепочка `protect` + `admin` из
-  [backend/middleware/authMiddleware.js](backend/middleware/authMiddleware.js)
+localStorage в `store.js`); экраны редиректят на `/login`, если флага нет
+([frontend/src/screens/OrderListScreen.js:19](frontend/src/screens/OrderListScreen.js:19)).
+На бэкенде цепочка `protect` + `admin` из
+[backend/middleware/authMiddleware.js](backend/middleware/authMiddleware.js)
 - Где лежит файл правил агента: [CLAUDE.md](CLAUDE.md) в корне (основной), рядом
-  [RULES.md](RULES.md) и четыре файла Cursor: [.cursor/rules/](.cursor/rules/)
-  (`project.mdc`, `backend.mdc`, `frontend.mdc`, `redux.mdc`). `AGENTS.md` и
-  `.github/copilot-instructions.md` в проекте нет
+[RULES.md](RULES.md) и четыре файла Cursor: [.cursor/rules/](.cursor/rules/)
+(`project.mdc`, `backend.mdc`, `frontend.mdc`, `redux.mdc`). `AGENTS.md` и
+`.github/copilot-instructions.md` в проекте нет
 - Файлы агентов-ролей: нет, каталога `.claude/` в репозитории пока не существует
 - Только advanced, где лежат скиллы агента: `.claude/skills/` (среда Claude Code, каталог
-  будет создан; на normal-треке скиллы не обязательны)
+будет создан; на normal-треке скиллы не обязательны)
 - Сущность из модуля 3: заказ `Order` ([backend/models/orderModel.js](backend/models/orderModel.js)).
-  Три статуса: `new` / `paid` / `delivered`, отдельного поля нет, статус вычисляется из пары
-  флагов `isPaid` / `isDelivered`. Сверх ядра взята зависимость `paymentMethod` (`PayPal` /
-  `Stripe`), менять и снимать её можно только пока заказ в `new`. Подробности и таблицы
-  инвариантов в [m3-report.md](m3-report.md)
+Три статуса: `new` / `paid` / `delivered`, отдельного поля нет, статус вычисляется из пары
+флагов `isPaid` / `isDelivered`. Сверх ядра взята зависимость `paymentMethod` (`PayPal` /
+`Stripe`), менять и снимать её можно только пока заказ в `new`. Подробности и таблицы
+инвариантов в [m3-report.md](m3-report.md)
 - Откуда дашборд берёт данные: тот же бэкенд, `GET /api/orders` (`protect` + `admin`,
-  [backend/routes/orderRoutes.js:13](backend/routes/orderRoutes.js:13)) через обычный
-  redux-thunk. JSON-файл `mcp/data/orders.json` служит источником только для MCP-сервера
-  модуля 3 и в дашборде не используется
+[backend/routes/orderRoutes.js:13](backend/routes/orderRoutes.js:13)) через обычный
+redux-thunk. JSON-файл `mcp/data/orders.json` служит источником только для MCP-сервера
+модуля 3 и в дашборде не используется
+
+
 
 ## Инструменты
 
-Чем собирали: <инструмент или инструменты>. Почему: <одна строка>.
+Чем собирали: Claude Code. Почему: У меня на него подписка.
+
+## Формат дизайн-системы
+
+- Что выбрали: шаблон модуля
+- Чего в выбранном формате не хватило под мой проект: <назовите секции, а не впечатления>
+- Что дописал руками: <...>
+
+
 
 ## Дизайн-система
 
-- Референс, если был: <ссылка или описание>
-- Что скилл поймал или чего не поймал: <одна-две строки>
-- Где лежит скилл: <путь> и как проверили, что агент его видит: <одна строка>
-- Только advanced: как обеспечена согласованность переменных CSS и tokens.json: <одна строка>
-- Только advanced: находки скилла визуального аудита и что с каждой сделали: <список>
+- Референс: не было
+- Ответ агента на проверочный пересказ трёх правил из DESIGN.md: <дословно>
+- Пункт блока запретов, которого не было в готовом списке, и экран, где вы его нашли: <...>
+- Файлы агентов-ролей, в которые добавлена ссылка на DESIGN.md: <список или «ролей нет»>
+- Вывод `npx -y @google/design.md lint DESIGN.md`: <...>
+
+
 
 ## Дашборд
 
 - Откуда берёт данные и почему выбран этот вариант: <одна строка>
 - Третий интерактивный элемент: <ползунок или проверка зависимости> и как он связан
-  с моделью данных из третьего модуля: <одна строка>
+с моделью данных из третьего модуля: <одна строка>
 - Что взяли готовым из библиотеки компонентов, что написали сами: <две-три строки>
 - Где в коде лежат скелетон загрузки и состояние ошибки: <файл и строки>
+- Интерактивные элементы дашборда и их метки ARIA: <список>
 - Только advanced: запрос по доступности и его находки, что с каждой сделали: <список>
 
 Снимки экрана:
@@ -65,15 +77,18 @@
 <дашборд с пустым результатом фильтра>
 <любой интерактивный элемент в состоянии фокуса, рамка видна>
 
-## Второй экран
+## Редизайн существующих страниц
 
-Ветка A: переделанные экраны: <список>.
-Ветка B: фронтенда в проекте не было, собран второй экран: <какой>.
+Ветка A: переделанные страницы: <список, минимум две-три>.
+Ветка A: где пришлось отойти от DESIGN.md и почему: <одна-две строки>.
+Ветка B: фронтенда в проекте не было, собраны экраны: <какие>.
 Ветка B: вход в дашборд закрыт так: <способ; если это заглушка, скажите об этом>.
 
-Снимок экрана:
+Снимки:
 
-<второй экран>
+<страница 1, до>  <страница 1, после>
+<страница 2, до>  <страница 2, после>
+<страница 3, до>  <страница 3, после>
 
 ## Необязательная ветка Figma
 
@@ -89,5 +104,5 @@
 **Дашборд.** Что делали: <...> Что отправили агенту: <промпт дословно>
 Где ушло не туда: <...>
 
-**Второй экран.** Что делали: <...> Что отправили агенту: <промпт дословно>
+**Редизайн.** Что делали: <...> Что отправили агенту: <промпт дословно>
 Где ушло не туда: <...>
