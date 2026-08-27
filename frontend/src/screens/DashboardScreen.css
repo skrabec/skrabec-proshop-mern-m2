@@ -252,19 +252,24 @@
   border-color: var(--color-border);
 }
 
+/* Цветной текст лежит на чистой поверхности, а не на тонированной подложке:
+   тонировка роняет контраст пары ниже порога AA. Статус различается цветом текста и границы. */
 .ds-badge--paid {
-  background-color: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+  background-color: var(--color-surface);
   color: var(--color-primary);
+  border-color: var(--color-primary);
 }
 
 .ds-badge--delivered {
-  background-color: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+  background-color: var(--color-surface);
   color: var(--color-accent);
+  border-color: var(--color-accent);
 }
 
 .ds-badge--invalid {
-  background-color: color-mix(in srgb, var(--color-destructive) 8%, var(--color-surface));
+  background-color: var(--color-surface);
   color: var(--color-destructive);
+  border-color: var(--color-destructive);
 }
 
 /* Ссылка в таблице */

@@ -5,7 +5,7 @@ description: Интернет-магазин в стилях Apple
 colors:
   primary: "#0071E3"
   secondary: "#1D1D1F"
-  accent: "#248A3D"
+  accent: "#1E8036"
   neutral: "#F5F5F7"
   destructive: "#D70015"
   border: "#D2D2D7"
@@ -36,83 +36,90 @@ rounded:
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    typography: "{typography.label-md}"
-    rounded: "{rounded.md}"
+    textColor: "{colors.surface}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.sm}"
     padding: "{spacing.md}"
-  button-primary-hover:
-    backgroundColor: "{colors.primary-hover}"
-    textColor: "{colors.on-primary}"
   button-secondary:
     backgroundColor: "{colors.surface}"
-    textColor: "{colors.on-surface}"
-    typography: "{typography.label-md}"
-    rounded: "{rounded.md}"
+    textColor: "{colors.primary}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.sm}"
     padding: "{spacing.md}"
-  button-secondary-hover:
-    backgroundColor: "{colors.surface-container}"
-    textColor: "{colors.on-surface}"
-  button-danger:
-    backgroundColor: "{colors.error}"
-    textColor: "{colors.on-error}"
-    typography: "{typography.label-md}"
-    rounded: "{rounded.md}"
+  button-destructive:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.destructive}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.sm}"
+    padding: "{spacing.md}"
+  button-disabled:
+    backgroundColor: "{colors.neutral}"
+    textColor: "{colors.secondary}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.sm}"
     padding: "{spacing.md}"
   input-field:
-    backgroundColor: "{colors.background}"
-    textColor: "{colors.on-background}"
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.secondary}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.sm}"
+    padding: "{spacing.md}"
+  input-field-focus:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.secondary}"
+  input-field-error:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.secondary}"
+  card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.secondary}"
+    rounded: "{rounded.md}"
+    padding: "{spacing.lg}"
+  overlay:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.secondary}"
+    rounded: "{rounded.md}"
+    padding: "{spacing.xl}"
+  badge-new:
+    backgroundColor: "{colors.neutral}"
+    textColor: "{colors.secondary}"
+    typography: "{typography.label-caps}"
+    rounded: "{rounded.sm}"
+    padding: "{spacing.sm}"
+  badge-paid:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.primary}"
+    typography: "{typography.label-caps}"
+    rounded: "{rounded.sm}"
+    padding: "{spacing.sm}"
+  badge-delivered:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.accent}"
+    typography: "{typography.label-caps}"
+    rounded: "{rounded.sm}"
+    padding: "{spacing.sm}"
+  table-row:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.secondary}"
+    typography: "{typography.body-md}"
+    padding: "{spacing.md}"
+  table-row-hover:
+    backgroundColor: "{colors.neutral}"
+    textColor: "{colors.secondary}"
+  table-header:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.secondary}"
+    typography: "{typography.label-caps}"
+    padding: "{spacing.md}"
+  divider:
+    backgroundColor: "{colors.border}"
+    height: 1px
+  message-error:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.destructive}"
     typography: "{typography.body-md}"
     rounded: "{rounded.md}"
-    padding: "{spacing.sm}"
-  input-field-focus:
-    backgroundColor: "{colors.focus-ring}"
-    textColor: "{colors.on-primary}"
-  card:
-    backgroundColor: "{colors.surface-container}"
-    textColor: "{colors.on-surface}"
-    rounded: "{rounded.lg}"
-    padding: "{spacing.lg}"
-  card-elevated:
-    backgroundColor: "{colors.surface-container-high}"
-    textColor: "{colors.on-surface}"
-    rounded: "{rounded.lg}"
-    padding: "{spacing.lg}"
-  badge-accent:
-    backgroundColor: "{colors.tertiary}"
-    textColor: "{colors.on-tertiary}"
-    typography: "{typography.label-sm}"
-    rounded: "{rounded.full}"
-    padding: "{spacing.xs}"
-  chip-muted:
-    backgroundColor: "{colors.primary-container}"
-    textColor: "{colors.on-primary-container}"
-    typography: "{typography.label-sm}"
-    rounded: "{rounded.full}"
-    padding: "{spacing.xs}"
-  table-row:
-    backgroundColor: "{colors.background}"
-    textColor: "{colors.on-background}"
-    typography: "{typography.body-sm}"
-    padding: "{spacing.sm}"
-  table-row-hover:
-    backgroundColor: "{colors.surface-container}"
-    textColor: "{colors.on-surface}"
-  divider:
-    backgroundColor: "{colors.outline-variant}"
-    height: 1px
-  divider-strong:
-    backgroundColor: "{colors.outline}"
-    height: 1px
-  button-secondary-quiet:
-    backgroundColor: "{colors.secondary}"
-    textColor: "{colors.on-secondary}"
-    typography: "{typography.label-md}"
-    rounded: "{rounded.md}"
-    padding: "{spacing.md}"
-omitted:
-
-- section: components
-reason: "Паттерны компонентов заданы прозой в секции Interactive States, группы токенов components в системе нет"
+    padding: "{spacing.xl}"
 
 ---
 
@@ -146,7 +153,7 @@ reason: "Паттерны компонентов заданы прозой в с
 заливка шапки и подвала. Не используется как цвет действия: чёрная кнопка была бы вторым
 акцентом рядом с primary.
 
-`--color-accent` (#248A3D), подтверждение и завершённость. Статус заказа `delivered`, отметка
+`--color-accent` (#1E8036), подтверждение и завершённость. Статус заказа `delivered`, отметка
 «оплачен», надпись о наличии на складе, успешное сообщение после сохранения формы. Не
 используется для кнопок, ссылок и любых элементов, на которые нужно нажать: это цвет факта,
 а не приглашения к действию.
@@ -297,10 +304,15 @@ pill-скруглений и `border-radius: 50%` в системе нет.
 
 Бейдж статуса заказа состояний не имеет: это индикатор, а не контрол. Его палитра фиксирована
 и берёт три статуса из модели заказа. `new`: фон `--color-neutral`, текст `--color-secondary`,
-граница `--color-border`. `paid`: фон
-`color-mix(in srgb, var(--color-primary) 12%, var(--color-surface))`, текст `--color-primary`.
-`delivered`: фон `color-mix(in srgb, var(--color-accent) 12%, var(--color-surface))`, текст
+граница `--color-border`. `paid`: фон `--color-surface`, текст и волосяная граница
+`--color-primary`. `delivered`: фон `--color-surface`, текст и волосяная граница
 `--color-accent`.
+
+Цветной подложки под цветным текстом здесь нет намеренно. Тонированный фон вида
+`color-mix(in srgb, var(--color-primary) 12%, var(--color-surface))` роняет контраст пары
+до 3.98:1 у `paid` и 4.27:1 у `delivered`, то есть ниже порога AA для текста ступенью
+label-caps. На чистой поверхности те же цвета дают 4.70:1 и 5.00:1, статус при этом различается
+цветом текста и границы, а не заливкой.
 
 ## Components
 
@@ -308,29 +320,30 @@ pill-скруглений и `border-radius: 50%` в системе нет.
 
 ### Cards
 
-`bg surface-container · padding lg · radius lg · border [1px outline / none] · hover [border→primary / bg shift, 150ms]`
+`bg surface · padding lg (24) · radius md (18) · border нет на полотне, hairline border на другой поверхности · hover: фон color-mix(in srgb, neutral 40%, surface), название primary, 150ms`
 
-Вложенные карточки — запрещены всегда.
+Вложенные карточки запрещены всегда.
 
 ### Buttons
 
-`Primary: bg primary, text on-primary · Hover: primary-hover · Secondary: поверхность + рамка · Ghost:  · Danger: error · Disabled: opacity .4`
+`Primary: bg primary, текст surface · Hover: color-mix(in srgb, primary 88%, secondary) · Secondary: bg surface, текст и рамка primary · Destructive: bg surface, текст и рамка destructive · Disabled: bg neutral, текст secondary, opacity .4`
 
-Лейбл кнопки в 2 строки на десктопе — провал. Один CTA-интент на страницу
-(«Оставить заявку» + «Напишите нам» + «Начать» = одно намерение, оставить одну
-формулировку).
+Лейбл кнопки в две строки на десктопе это провал. Один CTA-интент на экран: если на странице
+уже есть основная кнопка, вторая такая же превращается во второстепенную.
 
 ### Inputs
 
-`bg background · border 1px outline · focus: ring 2px focus-ring · placeholder on-surface-variant`
+`bg surface · border hairline (1px) border · focus: outline 3px primary, offset 2px · placeholder secondary с opacity .4 · ошибка: border 2px destructive, подпись под полем`
 
-Placeholder-как-label — запрещено. Лейбл над полем, ошибка под полем.
+Placeholder вместо лейбла запрещён. Лейбл над полем, ошибка под полем.
 
-### Пороги (заполнить под компоненты проекта)
+### Пороги
 
-- Таблица: ≤[6] строк в обычном режиме, больше → [плотный режим / пагинация]
-- Список/буллеты в блоке: ≤[4], больше → [делить блок]
-- Числа-статы в ряду: [2–4], больше → [режим сетки]
+- Таблица заказов: до 20 строк на экране, дальше пагинация компонентом `Paginate`, плотного
+режима в системе нет.
+- Список внутри блока: до 4 пунктов, дальше блок делится по смыслу.
+- Плитки показателей в ряду: от 2 до 4. Пятая плитка означает, что показатели надо
+сгруппировать, а не ужать.
 
 
 
@@ -341,8 +354,9 @@ Placeholder-как-label — запрещено. Лейбл над полем, �
 - Контраст пар: body/bg ≥ 4.5:1 · large text и UI-элементы ≥ 3:1. Проверяется
 по токенам из фронтматтера — линтер `@google/design.md` считает контраст
 автоматически для каждой пары `backgroundColor`/`textColor` в `components`
-- Focus ring: 2px `focus-ring`, offset 2px, виден с клавиатуры ВЕЗДЕ
-- Touch targets ≥ 44×44px · минимальный кегль интерфейсного текста [14px]
+- Focus ring: 3px `--color-primary`, offset 2px, виден с клавиатуры ВЕЗДЕ
+- Touch targets ≥ 44×44px · читаемый текст не мельче 17px (body-md); 12px разрешены только
+ступени label-caps и только на служебных надписях длиной до трёх слов
 - `prefers-reduced-motion` обязателен (см. Motion & Animation)
 - Семантика и ARIA, скринридеры, клавиатурные протоколы, WCAG-чеклист —
 `ACCESSIBILITY.md`. Если файла в проекте нет — a11y-аудит перед публикацией
@@ -499,9 +513,9 @@ Placeholder-как-label — запрещено. Лейбл над полем, �
   ## Format Declaration
 
 ```
-Component library: [shadcn/ui / ...]        CSS: [Tailwind 4 / vanilla / ...]
-Tokens: [CSS custom properties :root + .dark]
-Icons: [Lucide / Phosphor / ...]
+Component library: react-bootstrap 1.6 (API Bootstrap 4)   CSS: vanilla, без препроцессора
+Tokens: CSS custom properties в одном :root, тёмного режима нет
+Icons: Font Awesome 5.14 (CDN, подключён в frontend/public/index.html)
 ```
 
 Машиночитаемые токены живут во фронтматтере ЭТОГО файла — отдельный
@@ -515,8 +529,10 @@ npx -y @google/design.md lint DESIGN.md                           # провер
 npx -y @google/design.md diff DESIGN.md DESIGN-old.md             # что изменилось
 ```
 
-`:root` блок для globals.css: [вставить фактический после первой поверхности
-или сгенерировать командой `export --format css-vars` выше].
+`:root` блок лежит в `frontend/src/index.css`, в начале файла. Машиночитаемая копия токенов
+в формате DTCG лежит в `tokens.json` в корне репозитория, она собирается из этого файла
+командой `export --format dtcg` и дополняется группами, которых формат DESIGN.md не знает
+(elevation, border-width, focus-ring, opacity, duration).
 
 **Semver правок дизайн-системы** (значение ставится в `version` фронтматтера
 рядом с `alpha`-версией формата или в этой строке — выбери одно место):
