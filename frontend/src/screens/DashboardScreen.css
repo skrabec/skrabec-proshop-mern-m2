@@ -1,0 +1,374 @@
+/* Стили дашборда. Все значения берутся из :root в index.css (токены DESIGN.md).
+   Сырых цветов, произвольных отступов и box-shadow здесь быть не должно:
+   глубина задаётся контрастом фона, а не тенью. */
+
+.dashboard {
+  font-family: var(--font-text);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  color: var(--color-secondary);
+  background-color: var(--color-neutral);
+  padding: var(--space-3xl) var(--space-xl);
+  border-radius: var(--radius-md);
+}
+
+/* Кольцо фокуса общее для всех контролов экрана и никогда не снимается без замены. */
+.dashboard :focus,
+.dashboard :focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: none;
+}
+
+.dashboard__header {
+  margin-bottom: var(--space-2xl);
+}
+
+.dashboard__title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-h1);
+  line-height: var(--line-height-h1);
+  color: var(--color-secondary);
+  margin: 0;
+  padding: 0;
+}
+
+.dashboard__subtitle {
+  margin: var(--space-sm) 0 0;
+  color: color-mix(in srgb, var(--color-secondary) 70%, var(--color-neutral));
+}
+
+.ds-label {
+  display: block;
+  font-size: var(--font-size-label-caps);
+  font-weight: var(--font-weight-label-caps);
+  letter-spacing: var(--letter-spacing-label-caps);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-secondary) 70%, var(--color-neutral));
+  margin-bottom: var(--space-sm);
+}
+
+/* Показатели: уровень 1, поверхность контента на полотне. */
+.ds-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-lg);
+  margin-bottom: var(--space-2xl);
+}
+
+.ds-tile {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+}
+
+.ds-tile__value {
+  font-family: var(--font-display);
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-h1);
+  line-height: var(--line-height-h1);
+}
+
+.ds-tile__value--paid {
+  color: var(--color-primary);
+}
+
+.ds-tile__value--delivered {
+  color: var(--color-accent);
+}
+
+/* Панель фильтров: уровень 1. */
+.ds-panel {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-xl);
+  margin-bottom: var(--space-lg);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-lg);
+}
+
+.ds-field {
+  min-width: 0;
+}
+
+/* Переключатель статуса */
+.ds-toggle {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.ds-toggle__item {
+  font: inherit;
+  background-color: var(--color-surface);
+  color: var(--color-secondary);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm) var(--space-md);
+  cursor: pointer;
+  transition: background-color var(--duration-state-change),
+    color var(--duration-state-change), border-color var(--duration-state-change);
+}
+
+.ds-toggle__item:hover {
+  background-color: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+  border-color: var(--color-primary);
+}
+
+.ds-toggle__item:active {
+  background-color: color-mix(in srgb, var(--color-primary) 16%, var(--color-surface));
+}
+
+.ds-toggle__item[aria-pressed='true'] {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.ds-toggle__item[aria-pressed='true']:hover {
+  background-color: color-mix(in srgb, var(--color-primary) 88%, var(--color-secondary));
+}
+
+/* Поле поиска */
+.dashboard .ds-input {
+  font: inherit;
+  width: 100%;
+  height: auto;
+  color: var(--color-secondary);
+  background-color: var(--color-surface);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm) var(--space-md);
+  transition: border-color var(--duration-state-change);
+}
+
+.dashboard .ds-input:hover {
+  border-color: color-mix(in srgb, var(--color-border) 50%, var(--color-secondary));
+}
+
+.dashboard .ds-input:focus {
+  border-color: var(--color-primary);
+}
+
+.dashboard .ds-input::placeholder {
+  color: var(--color-secondary);
+  opacity: var(--state-disabled-opacity);
+}
+
+/* Ползунок минимальной суммы */
+.dashboard .ds-range {
+  width: 100%;
+  padding: 0;
+  background-color: transparent;
+}
+
+.ds-range__value {
+  display: block;
+  margin-top: var(--space-sm);
+}
+
+/* Таблица заказов: уровень 1, без скруглений по DESIGN.md. */
+.ds-table-wrap {
+  background-color: var(--color-surface);
+  padding: var(--space-lg);
+  overflow-x: auto;
+}
+
+/* Строка скелетона повторяет ритм строки таблицы */
+.ds-skeleton-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-md);
+  padding: var(--space-md) 0;
+  border-top: var(--border-hairline) solid var(--color-border);
+}
+
+.ds-skeleton-row:first-child {
+  border-top: 0;
+}
+
+.dashboard .ds-table {
+  width: 100%;
+  margin: 0;
+  color: var(--color-secondary);
+  border-collapse: collapse;
+}
+
+.dashboard .ds-table th {
+  font-size: var(--font-size-label-caps);
+  font-weight: var(--font-weight-label-caps);
+  letter-spacing: var(--letter-spacing-label-caps);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-secondary) 70%, var(--color-neutral));
+  border-bottom: var(--border-hairline) solid var(--color-border);
+  border-top: 0;
+  padding: var(--space-md);
+  vertical-align: bottom;
+}
+
+.dashboard .ds-table td {
+  border-top: var(--border-hairline) solid var(--color-border);
+  padding: var(--space-md);
+  vertical-align: middle;
+}
+
+.dashboard .ds-table tbody tr {
+  transition: background-color var(--duration-state-change);
+}
+
+.dashboard .ds-table tbody tr:hover {
+  background-color: var(--color-neutral);
+}
+
+.ds-muted {
+  color: color-mix(in srgb, var(--color-secondary) 70%, var(--color-neutral));
+}
+
+.ds-locked {
+  color: color-mix(in srgb, var(--color-secondary) 70%, var(--color-neutral));
+}
+
+.ds-blocked {
+  color: var(--color-destructive);
+}
+
+/* Бейдж статуса: индикатор, состояний не имеет. */
+.ds-badge {
+  display: inline-block;
+  font-size: var(--font-size-label-caps);
+  font-weight: var(--font-weight-label-caps);
+  letter-spacing: var(--letter-spacing-label-caps);
+  text-transform: uppercase;
+  border-radius: var(--radius-sm);
+  border: var(--border-hairline) solid transparent;
+  padding: 4px var(--space-sm);
+}
+
+.ds-badge--new {
+  background-color: var(--color-neutral);
+  color: var(--color-secondary);
+  border-color: var(--color-border);
+}
+
+.ds-badge--paid {
+  background-color: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+  color: var(--color-primary);
+}
+
+.ds-badge--delivered {
+  background-color: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+  color: var(--color-accent);
+}
+
+.ds-badge--invalid {
+  background-color: color-mix(in srgb, var(--color-destructive) 8%, var(--color-surface));
+  color: var(--color-destructive);
+}
+
+/* Ссылка в таблице */
+.dashboard .ds-link {
+  color: var(--color-primary);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: color var(--duration-state-change);
+}
+
+.dashboard .ds-link:hover {
+  text-decoration: underline;
+}
+
+.dashboard .ds-link:active {
+  color: color-mix(in srgb, var(--color-primary) 76%, var(--color-secondary));
+}
+
+/* Кнопка сброса фильтров */
+.ds-button {
+  font: inherit;
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+  border: var(--border-hairline) solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm) var(--space-md);
+  cursor: pointer;
+  transition: background-color var(--duration-state-change);
+}
+
+.ds-button:hover {
+  background-color: color-mix(in srgb, var(--color-primary) 88%, var(--color-secondary));
+}
+
+.ds-button:active {
+  background-color: color-mix(in srgb, var(--color-primary) 76%, var(--color-secondary));
+}
+
+/* Пустое состояние фильтра */
+.ds-empty {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-xl);
+  text-align: center;
+}
+
+.ds-empty__text {
+  margin: var(--space-sm) 0 var(--space-lg);
+}
+
+/* Состояние ошибки: уровень 2, волосяная граница вместо тени */
+.ds-error {
+  background-color: color-mix(in srgb, var(--color-destructive) 8%, var(--color-surface));
+  border: var(--border-hairline) solid var(--color-destructive);
+  border-radius: var(--radius-md);
+  color: var(--color-destructive);
+  padding: var(--space-xl);
+}
+
+.ds-error__title {
+  font-size: var(--font-size-label-caps);
+  font-weight: var(--font-weight-label-caps);
+  letter-spacing: var(--letter-spacing-label-caps);
+  text-transform: uppercase;
+  margin-bottom: var(--space-sm);
+}
+
+/* Скелетон загрузки */
+.ds-skeleton {
+  background-color: var(--color-neutral);
+  border-radius: var(--radius-sm);
+  height: var(--space-md);
+  animation: ds-skeleton-pulse var(--duration-skeleton-pulse) ease-in-out infinite;
+}
+
+.ds-skeleton--value {
+  height: var(--space-xl);
+  margin-top: var(--space-sm);
+}
+
+.ds-skeleton--label {
+  width: 50%;
+}
+
+@keyframes ds-skeleton-pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-skeleton {
+    animation: none;
+  }
+}
+
+@media (max-width: 576px) {
+  .dashboard {
+    padding: var(--space-xl) var(--space-md);
+  }
+}

@@ -57,7 +57,27 @@ redux-thunk. JSON-файл `mcp/data/orders.json` служит источник�
 - Ответ агента на проверочный пересказ трёх правил из DESIGN.md: <дословно>
 - Пункт блока запретов, которого не было в готовом списке, и экран, где вы его нашли: <...>
 - Файлы агентов-ролей, в которые добавлена ссылка на DESIGN.md: ролей нет
-- Вывод `npx -y @google/design.md lint DESIGN.md`: <...>
+- Вывод `npx -y @google/design.md lint DESIGN.md`: 
+{
+  "findings": [
+    {
+      "severity": "info",
+      "message": "Design system defines 6 colors, 3 typography scales, 2 rounding levels, 4 spacing tokens.",
+      "rule": "token-summary"
+    },
+    {
+      "severity": "info",
+      "path": "omitted.components",
+      "message": "components intentionally omitted — no components tokens will be validated",
+      "rule": "declared-omission"
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 2
+  }
+}
 
 
 

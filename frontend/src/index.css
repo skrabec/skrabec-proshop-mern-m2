@@ -1,3 +1,51 @@
+/* Токены дизайн-системы. Источник истины: DESIGN.md и tokens.json в корне репозитория.
+   Значений вне этого блока в стилях быть не должно. */
+:root {
+  /* Colors */
+  --color-primary: #0071e3;
+  --color-secondary: #1d1d1f;
+  --color-accent: #248a3d;
+  --color-neutral: #f5f5f7;
+  --color-destructive: #d70015;
+  --color-border: #d2d2d7;
+  --color-surface: #ffffff;
+
+  /* Spacing */
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  /* Shapes */
+  --radius-sm: 8px;
+  --radius-md: 18px;
+  --border-hairline: 1px;
+  --border-control: 2px;
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 2px;
+
+  /* Typography */
+  --font-display: 'SF Pro Display', -apple-system, BlinkMacSystemFont,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-text: 'SF Pro Text', -apple-system, BlinkMacSystemFont,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-size-h1: 40px;
+  --font-weight-h1: 600;
+  --line-height-h1: 1.1;
+  --font-size-body-md: 17px;
+  --line-height-body-md: 1.5;
+  --font-size-label-caps: 12px;
+  --font-weight-label-caps: 600;
+  --letter-spacing-label-caps: 0.06em;
+
+  /* States */
+  --state-disabled-opacity: 0.4;
+  --duration-state-change: 150ms;
+  --duration-skeleton-pulse: 1200ms;
+}
+
 main {
   min-height: 80vh;
 }
