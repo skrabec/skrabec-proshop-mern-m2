@@ -16,6 +16,19 @@ import './DashboardScreen.css'
 const STATUS_FILTERS = ['all', ...STATUSES]
 const RANGE_STEP = 10
 
+// Один источник колонок для таблицы и для её скелетона.
+const COLUMNS = [
+  { key: 'order', label: 'Order' },
+  { key: 'customer', label: 'Customer' },
+  { key: 'date', label: 'Date' },
+  { key: 'total', label: 'Total' },
+  { key: 'status', label: 'Status' },
+  { key: 'payment', label: 'Payment method' },
+  { key: 'dependency', label: 'Dependency' },
+  { key: 'next', label: 'Next step' },
+  { key: 'details', label: '' },
+]
+
 const money = (value) => `$${Number(value || 0).toFixed(2)}`
 
 const DashboardScreen = ({ history }) => {
@@ -228,15 +241,31 @@ const DashboardScreen = ({ history }) => {
           </p>
 
           {loading ? (
+            // Скелетон рисуется той же таблицей, что и данные: те же колонки, та же высота
+            // строки, та же шапка. Иначе при появлении данных экран дёргается.
             <div className='ds-table-wrap' aria-busy='true'>
-              {[0, 1, 2, 3, 4].map((row) => (
-                <div className='ds-skeleton-row' key={row}>
-                  <div className='ds-skeleton' />
-                  <div className='ds-skeleton' />
-                  <div className='ds-skeleton' />
-                  <div className='ds-skeleton ds-skeleton--label' />
-                </div>
-              ))}
+              <table className='ds-table' aria-label='Orders, loading'>
+                <thead>
+                  <tr>
+                    {COLUMNS.map((column) => (
+                      <th scope='col' key={column.key}>
+                        {column.label || <span className='sr-only'>Details</span>}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[0, 1, 2, 3, 4].map((row) => (
+                    <tr key={row}>
+                      {COLUMNS.map((column) => (
+                        <td key={column.key}>
+                          <div className='ds-skeleton' aria-hidden='true' />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           ) : visible.length === 0 ? (
             <div className='ds-empty'>
@@ -264,17 +293,11 @@ const DashboardScreen = ({ history }) => {
               <table className='ds-table' aria-label='Orders'>
                 <thead>
                   <tr>
-                    <th scope='col'>Order</th>
-                    <th scope='col'>Customer</th>
-                    <th scope='col'>Date</th>
-                    <th scope='col'>Total</th>
-                    <th scope='col'>Status</th>
-                    <th scope='col'>Payment method</th>
-                    <th scope='col'>Dependency</th>
-                    <th scope='col'>Next step</th>
-                    <th scope='col'>
-                      <span className='sr-only'>Details</span>
-                    </th>
+                    {COLUMNS.map((column) => (
+                      <th scope='col' key={column.key}>
+                        {column.label || <span className='sr-only'>Details</span>}
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>

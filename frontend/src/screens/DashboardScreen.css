@@ -176,18 +176,8 @@
   overflow-x: auto;
 }
 
-/* Строка скелетона повторяет ритм строки таблицы */
-.ds-skeleton-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-md);
-  padding: var(--space-md) 0;
-  border-top: var(--border-hairline) solid var(--color-border);
-}
-
-.ds-skeleton-row:first-child {
-  border-top: 0;
-}
+/* Скелетон живёт в ячейках той же таблицы, поэтому своей сетки ему не нужно:
+   ширина колонок, высота строки и шапка достаются ему от таблицы с данными. */
 
 .dashboard .ds-table {
   width: 100%;
