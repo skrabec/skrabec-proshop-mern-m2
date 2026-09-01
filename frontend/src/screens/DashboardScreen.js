@@ -3,14 +3,7 @@ import { Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { listOrders } from '../actions/orderActions'
 import OrderStatusBadge from '../components/OrderStatusBadge'
-import {
-  STATUSES,
-  allowedNextStatuses,
-  canChangePaymentMethod,
-  deriveStatus,
-  describeDependency,
-  shortId,
-} from '../utils/orderStatus'
+import { STATUSES, deriveStatus, shortId } from '../utils/orderStatus'
 import './DashboardScreen.css'
 
 const STATUS_FILTERS = ['all', ...STATUSES]
@@ -20,20 +13,26 @@ const RANGE_STEP = 10
 const COLUMNS = [
   { key: 'order', label: 'Order' },
   { key: 'customer', label: 'Customer' },
-  { key: 'date', label: 'Date' },
+  { key: 'placed', label: 'Placed' },
+  { key: 'last_modified', label: 'Last modified' },
   { key: 'total', label: 'Total' },
   { key: 'status', label: 'Status' },
   { key: 'payment', label: 'Payment method' },
-  { key: 'dependency', label: 'Dependency' },
-  { key: 'next', label: 'Next step' },
   { key: 'details', label: '' },
 ]
 
 const money = (value) => `$${Number(value || 0).toFixed(2)}`
 
+// Дата показывается без локали и без часового пояса: ISO из Mongo режется по месту.
+const formatModified = (iso) =>
+  iso ? `${iso.substring(0, 10)} ${iso.substring(11, 16)}` : ''
+
 const DashboardScreen = ({ history }) => {
   const dispatch = useDispatch()
 
+  // Панель свёрнута по умолчанию: на узком экране её раскрывает кнопка,
+  // на lg и шире она показана всегда, это решает CSS.
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [statusFilter, setStatusFilter] = useState('all')
   const [query, setQuery] = useState('')
   const [minTotal, setMinTotal] = useState(0)
@@ -52,32 +51,31 @@ const DashboardScreen = ({ history }) => {
     }
   }, [dispatch, history, userInfo])
 
-  // Строка таблицы считается один раз: статус выводится из флагов, зависимость и
-  // следующий шаг берутся из тех же правил, что и в MCP-сервере модуля 3.
-  const rows = useMemo(
-    () =>
-      (orders || []).map((order) => ({
-        id: order._id,
-        short: shortId(order._id),
-        customer: (order.user && order.user.name) || 'deleted user',
-        date: (order.createdAt || '').substring(0, 10),
-        total: Number(order.totalPrice || 0),
-        status: deriveStatus(order),
-        paymentMethod: order.paymentMethod || null,
-        dependencyEditable: canChangePaymentMethod(order),
-        dependencyNote: describeDependency(order),
-        nextStatuses: allowedNextStatuses(order),
-        search: [
-          order._id,
-          shortId(order._id),
-          (order.user && order.user.name) || '',
-          order.paymentMethod || '',
-        ]
-          .join(' ')
-          .toLowerCase(),
-      })),
-    [orders]
-  )
+  // Строка таблицы считается один раз. Статус выводится из флагов isPaid и isDelivered
+  // теми же правилами, что и в MCP-сервере модуля 3.
+  const rows = useMemo(() => {
+    const mapped = (orders || []).map((order) => ({
+      id: order._id,
+      short: shortId(order._id),
+      customer: (order.user && order.user.name) || 'deleted user',
+      date: (order.createdAt || '').substring(0, 10),
+      lastModified: order.updatedAt || order.createdAt || '',
+      total: Number(order.totalPrice || 0),
+      status: deriveStatus(order),
+      paymentMethod: order.paymentMethod || null,
+      search: [
+        order._id,
+        shortId(order._id),
+        (order.user && order.user.name) || '',
+        order.paymentMethod || '',
+      ]
+        .join(' ')
+        .toLowerCase(),
+    }))
+
+    // Свежее изменение сверху: колонка last_modified иначе читается как случайный порядок.
+    return mapped.sort((a, b) => b.lastModified.localeCompare(a.lastModified))
+  }, [orders])
 
   // Верх ползунка подстраивается под данные, чтобы шкала не упиралась в выдуманное число.
   const rangeMax = useMemo(() => {
@@ -175,62 +173,83 @@ const DashboardScreen = ({ history }) => {
             ))}
           </section>
 
-          <section className='ds-panel' aria-label='Filters'>
-            <div className='ds-field'>
-              <span className='ds-label' id='dashboard-status-label'>
-                Status
+          <section className='ds-panel' aria-labelledby='dashboard-filters-title'>
+            <div className='ds-panel__head'>
+              <span className='ds-label' id='dashboard-filters-title'>
+                Filters
               </span>
-              <div
-                className='ds-toggle'
-                role='group'
-                aria-labelledby='dashboard-status-label'
+              <button
+                type='button'
+                className='ds-button ds-button--ghost ds-panel__toggle'
+                aria-expanded={filtersOpen}
+                aria-controls='dashboard-filters'
+                onClick={() => setFiltersOpen((open) => !open)}
               >
-                {STATUS_FILTERS.map((value) => (
-                  <button
-                    key={value}
-                    type='button'
-                    className='ds-toggle__item'
-                    aria-pressed={statusFilter === value}
-                    onClick={() => setStatusFilter(value)}
-                  >
-                    {value}
-                  </button>
-                ))}
+                {filtersOpen ? 'Hide' : 'Show'}
+              </button>
+            </div>
+
+            {/* Свёрнутое состояние это display: none классом, а не Collapse:
+                Collapse из react-bootstrap 1.6 зовёт удалённый в React 19
+                findDOMNode и роняет страницу. Высота в DESIGN.md всё равно
+                не входит в список анимируемых свойств. */}
+            <div
+              id='dashboard-filters'
+              className={
+                filtersOpen ? 'ds-panel__body' : 'ds-panel__body ds-panel__body--collapsed'
+              }
+            >
+              <fieldset className='ds-field ds-fieldset'>
+                <legend className='ds-label'>Status</legend>
+                <div className='ds-choices'>
+                  {STATUS_FILTERS.map((value) => (
+                    <label className='ds-choice' key={value}>
+                      <input
+                        type='radio'
+                        name='dashboard-status'
+                        value={value}
+                        checked={statusFilter === value}
+                        onChange={() => setStatusFilter(value)}
+                      />
+                      <span>{value}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <div className='ds-field'>
+                <label className='ds-label' htmlFor='dashboard-search'>
+                  Search
+                </label>
+                <input
+                  id='dashboard-search'
+                  type='search'
+                  className='ds-input'
+                  placeholder='Order id, customer, payment method'
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
               </div>
-            </div>
 
-            <div className='ds-field'>
-              <label className='ds-label' htmlFor='dashboard-search'>
-                Search
-              </label>
-              <input
-                id='dashboard-search'
-                type='search'
-                className='ds-input'
-                placeholder='Order id, customer, payment method'
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-              />
-            </div>
-
-            <div className='ds-field'>
-              <label className='ds-label' htmlFor='dashboard-min-total'>
-                Minimum total
-              </label>
-              <input
-                id='dashboard-min-total'
-                type='range'
-                className='ds-range'
-                min='0'
-                max={rangeMax}
-                step={RANGE_STEP}
-                value={minTotal}
-                aria-valuetext={`${money(minTotal)} and up`}
-                onChange={(event) => setMinTotal(Number(event.target.value))}
-              />
-              <output className='ds-range__value' htmlFor='dashboard-min-total'>
-                {money(minTotal)} and up
-              </output>
+              <div className='ds-field'>
+                <label className='ds-label' htmlFor='dashboard-min-total'>
+                  Minimum total
+                </label>
+                <input
+                  id='dashboard-min-total'
+                  type='range'
+                  className='ds-range'
+                  min='0'
+                  max={rangeMax}
+                  step={RANGE_STEP}
+                  value={minTotal}
+                  aria-valuetext={`${money(minTotal)} and up`}
+                  onChange={(event) => setMinTotal(Number(event.target.value))}
+                />
+                <output className='ds-range__value' htmlFor='dashboard-min-total'>
+                  {money(minTotal)} and up
+                </output>
+              </div>
             </div>
           </section>
 
@@ -306,6 +325,11 @@ const DashboardScreen = ({ history }) => {
                       <th scope='row'>{row.short}</th>
                       <td>{row.customer}</td>
                       <td>{row.date}</td>
+                      <td>
+                        <time dateTime={row.lastModified}>
+                          {formatModified(row.lastModified)}
+                        </time>
+                      </td>
                       <td>{money(row.total)}</td>
                       <td>
                         <OrderStatusBadge status={row.status} />
@@ -313,35 +337,6 @@ const DashboardScreen = ({ history }) => {
                       <td>
                         {row.paymentMethod || (
                           <span className='ds-muted'>not chosen</span>
-                        )}
-                      </td>
-                      <td>
-                        <span
-                          className={
-                            row.status === null
-                              ? 'ds-blocked'
-                              : row.dependencyEditable
-                              ? 'ds-muted'
-                              : 'ds-locked'
-                          }
-                          title={row.dependencyNote}
-                        >
-                          {row.status === null
-                            ? 'integrity error'
-                            : row.dependencyEditable
-                            ? 'editable'
-                            : 'frozen'}
-                        </span>
-                      </td>
-                      <td>
-                        {row.nextStatuses.length > 0 ? (
-                          row.nextStatuses.join(', ')
-                        ) : row.status === 'delivered' ? (
-                          <span className='ds-muted'>terminal</span>
-                        ) : (
-                          <span className='ds-blocked'>
-                            blocked, choose a payment method
-                          </span>
                         )}
                       </td>
                       <td>

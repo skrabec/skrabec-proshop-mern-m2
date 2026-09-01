@@ -1,8 +1,9 @@
 import React from 'react'
+import './OrderStatusBadge.css'
 
 /**
  * Индикатор статуса заказа. Состояний наведения и фокуса у него нет по DESIGN.md:
- * это индикатор, а не контрол. Палитра трёх статусов задана в dashboard.css.
+ * это индикатор, а не контрол. Палитра трёх статусов лежит в OrderStatusBadge.css.
  */
 const OrderStatusBadge = ({ status }) => {
   if (!status) {

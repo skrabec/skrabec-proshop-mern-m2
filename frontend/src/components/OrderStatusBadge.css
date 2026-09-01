@@ -1,0 +1,39 @@
+/* Палитра бейджа статуса. Лежит рядом с компонентом, а не в стилях одного экрана:
+   бейдж рисуется и на дашборде, и в списке заказов. Значения только из :root (DESIGN.md). */
+
+.ds-badge {
+  display: inline-block;
+  font-size: var(--font-size-label-caps);
+  font-weight: var(--font-weight-label-caps);
+  letter-spacing: var(--letter-spacing-label-caps);
+  text-transform: uppercase;
+  border-radius: var(--radius-sm);
+  border: var(--border-hairline) solid transparent;
+  padding: 4px var(--space-sm);
+}
+
+.ds-badge--new {
+  background-color: var(--color-neutral);
+  color: var(--color-secondary);
+  border-color: var(--color-border);
+}
+
+/* Цветной текст лежит на чистой поверхности, а не на тонированной подложке:
+   тонировка роняет контраст пары ниже порога AA. Статус различается цветом текста и границы. */
+.ds-badge--paid {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.ds-badge--delivered {
+  background-color: var(--color-surface);
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.ds-badge--invalid {
+  background-color: var(--color-surface);
+  color: var(--color-destructive);
+  border-color: var(--color-destructive);
+}

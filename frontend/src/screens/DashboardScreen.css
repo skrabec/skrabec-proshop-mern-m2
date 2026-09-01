@@ -32,6 +32,10 @@
   color: var(--color-secondary);
   margin: 0;
   padding: 0;
+  /* Вендорённая тема bootstrap.min.css переводит h1 в капс и разряжает на 3px.
+     Ступень h1 в DESIGN.md ни того, ни другого не имеет, поэтому сбрасываем. */
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 .dashboard__subtitle {
@@ -84,51 +88,50 @@
   border-radius: var(--radius-md);
   padding: var(--space-xl);
   margin-bottom: var(--space-lg);
+}
+
+.ds-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.ds-panel__body {
+  margin-top: var(--space-lg);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: var(--space-lg);
+}
+
+.ds-panel__body--collapsed {
+  display: none;
 }
 
 .ds-field {
   min-width: 0;
 }
 
-/* Переключатель статуса */
-.ds-toggle {
+/* Выбор статуса: одно значение из четырёх, поэтому радиогруппа, а не кнопки. */
+.ds-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.ds-choices {
   display: flex;
+  flex-direction: column;
   gap: var(--space-sm);
-  flex-wrap: wrap;
 }
 
-.ds-toggle__item {
-  font: inherit;
-  background-color: var(--color-surface);
-  color: var(--color-secondary);
-  border: var(--border-hairline) solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: var(--space-sm) var(--space-md);
-  cursor: pointer;
-  transition: background-color var(--duration-state-change),
-    color var(--duration-state-change), border-color var(--duration-state-change);
-}
-
-.ds-toggle__item:hover {
-  background-color: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
-  border-color: var(--color-primary);
-}
-
-.ds-toggle__item:active {
-  background-color: color-mix(in srgb, var(--color-primary) 16%, var(--color-surface));
-}
-
-.ds-toggle__item[aria-pressed='true'] {
-  background-color: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--color-surface);
-}
-
-.ds-toggle__item[aria-pressed='true']:hover {
-  background-color: color-mix(in srgb, var(--color-primary) 88%, var(--color-secondary));
+.ds-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  /* 44px это минимальная зона нажатия из секции Accessibility, не отступ. */
+  min-height: 44px;
+  margin: 0;
 }
 
 /* Поле поиска */
@@ -216,51 +219,10 @@
   color: color-mix(in srgb, var(--color-secondary) 70%, var(--color-neutral));
 }
 
-.ds-locked {
-  color: color-mix(in srgb, var(--color-secondary) 70%, var(--color-neutral));
-}
 
-.ds-blocked {
-  color: var(--color-destructive);
-}
-
-/* Бейдж статуса: индикатор, состояний не имеет. */
-.ds-badge {
-  display: inline-block;
-  font-size: var(--font-size-label-caps);
-  font-weight: var(--font-weight-label-caps);
-  letter-spacing: var(--letter-spacing-label-caps);
-  text-transform: uppercase;
-  border-radius: var(--radius-sm);
-  border: var(--border-hairline) solid transparent;
-  padding: 4px var(--space-sm);
-}
-
-.ds-badge--new {
-  background-color: var(--color-neutral);
-  color: var(--color-secondary);
-  border-color: var(--color-border);
-}
-
-/* Цветной текст лежит на чистой поверхности, а не на тонированной подложке:
-   тонировка роняет контраст пары ниже порога AA. Статус различается цветом текста и границы. */
-.ds-badge--paid {
-  background-color: var(--color-surface);
-  color: var(--color-primary);
-  border-color: var(--color-primary);
-}
-
-.ds-badge--delivered {
-  background-color: var(--color-surface);
-  color: var(--color-accent);
-  border-color: var(--color-accent);
-}
-
-.ds-badge--invalid {
-  background-color: var(--color-surface);
-  color: var(--color-destructive);
-  border-color: var(--color-destructive);
-}
+/* Бейдж статуса: индикатор, состояний не имеет.
+   Его палитра переехала в components/OrderStatusBadge.css, потому что бейдж рисуется
+   не только на этом экране. */
 
 /* Ссылка в таблице */
 .dashboard .ds-link {
@@ -296,6 +258,31 @@
 
 .ds-button:active {
   background-color: color-mix(in srgb, var(--color-primary) 76%, var(--color-secondary));
+}
+
+/* Второстепенная кнопка: поверхность, текст и рамка primary. */
+.ds-button--ghost {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border-width: var(--border-control);
+}
+
+.ds-button--ghost:hover {
+  background-color: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+}
+
+.ds-button--ghost:active {
+  background-color: color-mix(in srgb, var(--color-primary) 16%, var(--color-surface));
+}
+
+/* Отключённое состояние одинаково для всех кнопок. */
+.ds-button:disabled,
+.ds-button:disabled:hover {
+  background-color: var(--color-neutral);
+  border-color: var(--color-border);
+  color: var(--color-secondary);
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
 }
 
 /* Пустое состояние фильтра */
@@ -359,6 +346,17 @@
 @media (prefers-reduced-motion: reduce) {
   .ds-skeleton {
     animation: none;
+  }
+}
+
+/* lg и шире: панель фильтров развёрнута всегда, кнопка сворачивания не нужна. */
+@media (min-width: 992px) {
+  .ds-panel__toggle {
+    display: none;
+  }
+
+  .ds-panel__body--collapsed {
+    display: grid;
   }
 }
 
