@@ -1,0 +1,28 @@
+/* Скелетон карточки товара. Значения только из :root (DESIGN.md): высота текстового блока
+   считается из ступени body-md и её межстрочного, поэтому совпадает со строкой настоящего
+   текста, а не подобрана на глаз. Отступы повторяют отступы карточки из index.css. */
+
+.product-skeleton__image {
+  /* Фотография в карточке тянется за её шириной, поэтому у заглушки не высота,
+     а пропорция снимка каталога. */
+  aspect-ratio: var(--product-image-ratio);
+  height: auto;
+  /* Карточка уже скруглена по контуру и клипует содержимое: второй радиус внутри
+     дал бы невложенные дуги. */
+  border-radius: 0;
+}
+
+.product-skeleton__line {
+  height: calc(var(--font-size-body-md) * var(--line-height-body-md));
+}
+
+/* Название в сетке занимает две строки: короче ни одно имя в каталоге не набирается,
+   а однострочная заглушка дала бы прыжок раскладки на высоту строки. */
+.product-skeleton__title {
+  height: calc(var(--font-size-body-md) * var(--line-height-body-md) * 2);
+  margin-bottom: var(--space-sm);
+}
+
+.product-skeleton__rating {
+  margin-bottom: var(--space-md);
+}

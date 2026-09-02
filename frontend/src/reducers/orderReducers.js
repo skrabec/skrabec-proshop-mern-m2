@@ -21,6 +21,10 @@ import {
   ORDER_DELIVER_REQUEST,
   ORDER_DELIVER_RESET,
   ORDER_CREATE_RESET,
+  ORDER_STATUS_UPDATE_REQUEST,
+  ORDER_STATUS_UPDATE_SUCCESS,
+  ORDER_STATUS_UPDATE_FAIL,
+  ORDER_STATUS_UPDATE_RESET,
 } from '../constants/orderConstants'
 
 export const orderCreateReducer = (state = {}, action) => {
@@ -157,6 +161,50 @@ export const orderListReducer = (state = { orders: [] }, action) => {
         loading: false,
         error: action.payload,
       }
+    // Перешедший заказ заменяется в списке прямо здесь, без повторного GET: иначе на месте
+    // таблицы снова встал бы скелетон и бейдж перекрасился бы не сразу. Поле user берётся
+    // из старой строки: контроллер отдаёт сохранённый документ, в котором user это ObjectId,
+    // а списку нужен populate с именем покупателя.
+    case ORDER_STATUS_UPDATE_SUCCESS:
+      return {
+        ...state,
+        orders: (state.orders || []).map((order) =>
+          order._id === action.payload._id
+            ? { ...order, ...action.payload, user: order.user }
+            : order
+        ),
+      }
+    default:
+      return state
+  }
+}
+
+/**
+ * Смена статуса с дашборда. Слайс держит id строки, в которой идёт запрос, поэтому спиннер
+ * и сообщение об ошибке достаются одной строке, а не всей таблице.
+ */
+export const orderStatusUpdateReducer = (state = {}, action) => {
+  switch (action.type) {
+    case ORDER_STATUS_UPDATE_REQUEST:
+      return {
+        loading: true,
+        orderId: action.payload.orderId,
+        nextStatus: action.payload.nextStatus,
+      }
+    case ORDER_STATUS_UPDATE_SUCCESS:
+      return {
+        loading: false,
+        success: true,
+        orderId: action.payload._id,
+      }
+    case ORDER_STATUS_UPDATE_FAIL:
+      return {
+        ...state,
+        loading: false,
+        error: action.payload,
+      }
+    case ORDER_STATUS_UPDATE_RESET:
+      return {}
     default:
       return state
   }

@@ -27,6 +27,7 @@ import {
   orderDeliverReducer,
   orderListMyReducer,
   orderListReducer,
+  orderStatusUpdateReducer,
 } from './reducers/orderReducers'
 
 const reducer = combineReducers({
@@ -51,6 +52,7 @@ const reducer = combineReducers({
   orderDeliver: orderDeliverReducer,
   orderListMy: orderListMyReducer,
   orderList: orderListReducer,
+  orderStatusUpdate: orderStatusUpdateReducer,
 })
 
 const cartItemsFromStorage = localStorage.getItem('cartItems')

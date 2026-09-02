@@ -1,13 +1,27 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Spinner } from 'react-bootstrap'
 import { useDispatch, useSelector } from 'react-redux'
-import { listOrders } from '../actions/orderActions'
+import {
+  listOrders,
+  updateOrderStatus,
+  resetOrderStatusUpdate,
+} from '../actions/orderActions'
 import OrderStatusBadge from '../components/OrderStatusBadge'
-import { STATUSES, deriveStatus, shortId } from '../utils/orderStatus'
+import {
+  STATUSES,
+  allowedNextStatuses,
+  deriveStatus,
+  describeDependency,
+  shortId,
+} from '../utils/orderStatus'
 import './DashboardScreen.css'
 
 const STATUS_FILTERS = ['all', ...STATUSES]
-const RANGE_STEP = 10
+
+// Единственный переход, доступный из каждого статуса. Та же таблица, что и в
+// utils/orderStatus.js: ветвлений в ней нет, поэтому «следующий статус» это одно значение.
+const NEXT_STATUS = { new: 'paid', paid: 'delivered', delivered: null }
 
 // Один источник колонок для таблицы и для её скелетона.
 const COLUMNS = [
@@ -18,6 +32,7 @@ const COLUMNS = [
   { key: 'total', label: 'Total' },
   { key: 'status', label: 'Status' },
   { key: 'payment', label: 'Payment method' },
+  { key: 'action', label: 'Next step' },
   { key: 'details', label: '' },
 ]
 
@@ -35,10 +50,17 @@ const DashboardScreen = ({ history }) => {
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [statusFilter, setStatusFilter] = useState('all')
   const [query, setQuery] = useState('')
-  const [minTotal, setMinTotal] = useState(0)
 
   const orderList = useSelector((state) => state.orderList)
   const { loading, error, orders } = orderList
+
+  const statusUpdate = useSelector((state) => state.orderStatusUpdate)
+  const {
+    loading: updating,
+    error: updateError,
+    orderId: updatingId,
+    nextStatus: updatingTo,
+  } = statusUpdate
 
   const userLogin = useSelector((state) => state.userLogin)
   const { userInfo } = userLogin
@@ -50,6 +72,10 @@ const DashboardScreen = ({ history }) => {
       history.push('/login')
     }
   }, [dispatch, history, userInfo])
+
+  // Слайс смены статуса живёт дольше экрана, поэтому сообщение об ошибке гасится
+  // при уходе с дашборда, а не остаётся ждать следующего захода.
+  useEffect(() => () => dispatch(resetOrderStatusUpdate()), [dispatch])
 
   // Строка таблицы считается один раз. Статус выводится из флагов isPaid и isDelivered
   // теми же правилами, что и в MCP-сервере модуля 3.
@@ -63,6 +89,8 @@ const DashboardScreen = ({ history }) => {
       total: Number(order.totalPrice || 0),
       status: deriveStatus(order),
       paymentMethod: order.paymentMethod || null,
+      // Исходный заказ нужен правилам перехода: они читают флаги и способ оплаты.
+      source: order,
       search: [
         order._id,
         shortId(order._id),
@@ -77,22 +105,15 @@ const DashboardScreen = ({ history }) => {
     return mapped.sort((a, b) => b.lastModified.localeCompare(a.lastModified))
   }, [orders])
 
-  // Верх ползунка подстраивается под данные, чтобы шкала не упиралась в выдуманное число.
-  const rangeMax = useMemo(() => {
-    const highest = rows.reduce((max, row) => Math.max(max, row.total), 0)
-    return Math.max(RANGE_STEP, Math.ceil(highest / RANGE_STEP) * RANGE_STEP)
-  }, [rows])
-
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase()
 
     return rows.filter((row) => {
       const byStatus = statusFilter === 'all' || row.status === statusFilter
-      const byTotal = row.total >= minTotal
       const byQuery = needle === '' || row.search.includes(needle)
-      return byStatus && byTotal && byQuery
+      return byStatus && byQuery
     })
-  }, [rows, statusFilter, minTotal, query])
+  }, [rows, statusFilter, query])
 
   const stats = useMemo(
     () => ({
@@ -106,13 +127,11 @@ const DashboardScreen = ({ history }) => {
     [visible]
   )
 
-  const filtersTouched =
-    statusFilter !== 'all' || query.trim() !== '' || minTotal > 0
+  const filtersTouched = statusFilter !== 'all' || query.trim() !== ''
 
   const resetFilters = () => {
     setStatusFilter('all')
     setQuery('')
-    setMinTotal(0)
   }
 
   const tiles = [
@@ -131,6 +150,60 @@ const DashboardScreen = ({ history }) => {
       modifier: '',
     },
   ]
+
+  /**
+   * Ячейка перехода. Кнопка ведёт заказ в единственный доступный ему следующий статус, а
+   * запрет по зависимости остаётся в строке: кнопка отключена, причина стоит рядом с ней и
+   * привязана через aria-describedby. Пока идёт запрос, отключены кнопки всех строк, чтобы
+   * второй клик не перебил уже идущий переход, но спиннер показывается только в своей.
+   */
+  const renderAction = (row) => {
+    const target = NEXT_STATUS[row.status]
+
+    if (!target) {
+      return (
+        <span className='ds-muted'>
+          {row.status === 'delivered' ? 'no further step' : 'fix the data first'}
+        </span>
+      )
+    }
+
+    const blocked = !allowedNextStatuses(row.source).includes(target)
+    const pending = updating && updatingId === row.id
+    const reasonId = `dependency-${row.id}`
+
+    return (
+      <div className='ds-action'>
+        <button
+          type='button'
+          className='ds-button ds-button--ghost'
+          disabled={blocked || updating}
+          aria-describedby={blocked ? reasonId : undefined}
+          aria-label={`Mark order ${row.short} as ${target}`}
+          onClick={() => dispatch(updateOrderStatus(row.source, target))}
+        >
+          {pending && (
+            <Spinner
+              animation='border'
+              aria-hidden='true'
+              style={{
+                width: 'var(--space-md)',
+                height: 'var(--space-md)',
+                borderWidth: 'var(--border-control)',
+                marginRight: 'var(--space-sm)',
+              }}
+            />
+          )}
+          Mark {target}
+        </button>
+        {blocked && (
+          <span className='ds-action__reason' id={reasonId}>
+            {describeDependency(row.source)}
+          </span>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div className='dashboard'>
@@ -230,26 +303,6 @@ const DashboardScreen = ({ history }) => {
                   onChange={(event) => setQuery(event.target.value)}
                 />
               </div>
-
-              <div className='ds-field'>
-                <label className='ds-label' htmlFor='dashboard-min-total'>
-                  Minimum total
-                </label>
-                <input
-                  id='dashboard-min-total'
-                  type='range'
-                  className='ds-range'
-                  min='0'
-                  max={rangeMax}
-                  step={RANGE_STEP}
-                  value={minTotal}
-                  aria-valuetext={`${money(minTotal)} and up`}
-                  onChange={(event) => setMinTotal(Number(event.target.value))}
-                />
-                <output className='ds-range__value' htmlFor='dashboard-min-total'>
-                  {money(minTotal)} and up
-                </output>
-              </div>
             </div>
           </section>
 
@@ -258,6 +311,18 @@ const DashboardScreen = ({ history }) => {
               ? 'Loading orders'
               : `Showing ${visible.length} of ${rows.length} orders`}
           </p>
+
+          {/* Отказ перехода не трогает строку: она остаётся на месте, а текст ошибки
+              уходит в сообщение над таблицей, как у кнопки удаления в DESIGN.md. */}
+          {updateError && (
+            <div className='ds-error ds-error--message' role='alert'>
+              <div className='ds-error__title'>Status not changed</div>
+              <div>
+                Order {shortId(updatingId)} could not move to {updatingTo}:{' '}
+                {updateError}
+              </div>
+            </div>
+          )}
 
           {loading ? (
             // Скелетон рисуется той же таблицей, что и данные: те же колонки, та же высота
@@ -294,7 +359,7 @@ const DashboardScreen = ({ history }) => {
               <p className='ds-empty__text'>
                 {rows.length === 0
                   ? 'The store has no orders. Place one from the storefront or seed the database.'
-                  : 'No order matches the current status, search and minimum total.'}
+                  : 'No order matches the current status filter and search.'}
               </p>
               {rows.length > 0 && (
                 <button
@@ -339,6 +404,7 @@ const DashboardScreen = ({ history }) => {
                           <span className='ds-muted'>not chosen</span>
                         )}
                       </td>
+                      <td>{renderAction(row)}</td>
                       <td>
                         <Link className='ds-link' to={`/order/${row.id}`}>
                           Details

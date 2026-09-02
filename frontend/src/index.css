@@ -48,6 +48,10 @@
   /* Sizes. Не отступы: в шкалу spacing не входят и отступом не используются. */
   --touch-target-min: 44px;
   --carousel-image-height: 300px;
+  /* Пропорция фотографии товара, 640 / 510. Значение не выбрано, а измерено: все снимки
+     каталога сняты в этом размере. Держит блок скелетона той же формы, что и фотография,
+     на любой ширине карточки. */
+  --product-image-ratio: 1.2549;
 }
 
 /* ============================================================
@@ -135,8 +139,11 @@ a:active {
 
 /* Кольцо фокуса одно на всю систему и никогда не снимается без замены.
    Перечисление нужно, чтобы перебить box-shadow-фокус бутстрапа: у его правил
-   специфичность выше, чем у голого :focus. */
+   специфичность выше, чем у голого :focus. Голая кнопка в списке не для красоты:
+   reboot держит правило `button:focus { outline: 5px auto -webkit-focus-ring-color }`,
+   и без этой строки контрол без класса .btn получает оранжевое кольцо браузера. */
 :focus,
+button:focus,
 .btn:focus,
 .btn:not(:disabled):not(.disabled):active:focus,
 .btn-link:focus,
@@ -147,9 +154,7 @@ a:active {
 .nav-link:focus,
 .navbar-toggler:focus,
 .dropdown-item:focus,
-.close:focus,
-.carousel-control-prev:focus,
-.carousel-control-next:focus {
+.close:focus {
   outline: var(--focus-ring-width) solid var(--color-primary);
   outline-offset: var(--focus-ring-offset);
   box-shadow: none;
@@ -834,42 +839,8 @@ footer {
   white-space: nowrap;
 }
 
-/* ============================================================
-   Карусель
-   ============================================================ */
-
-.carousel {
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  margin-bottom: var(--space-2xl);
-}
-
-.carousel-item-next,
-.carousel-item-prev,
-.carousel-item.active {
-  display: flex;
-}
-
-.carousel-caption {
-  position: absolute;
-  top: 0;
-}
-
-.carousel-caption h2 {
-  color: var(--color-surface);
-}
-
-.carousel img {
-  height: var(--carousel-image-height);
-  padding: var(--space-xl);
-  margin: var(--space-2xl) auto;
-  /* 50% в системе запрещён: ступеней скругления две. */
-  border-radius: var(--radius-md);
-}
-
-.carousel a {
-  margin: 0 auto;
-}
+/* Карусель витрины живёт в components/ProductCarousel.css: разметка у неё своя,
+   а не бутстраповская, и перекрывать здесь больше нечего. */
 
 /* ============================================================
    Загрузка
@@ -879,14 +850,37 @@ footer {
   color: var(--color-secondary);
 }
 
+/* Примитив скелетона. Лежит здесь, а не в стилях одного экрана: заглушки рисуются и в
+   витрине, и на дашборде, а форму каждому блоку задаёт свой компонент. */
+.ds-skeleton {
+  background-color: var(--color-neutral);
+  border-radius: var(--radius-sm);
+  height: var(--space-md);
+  animation: ds-skeleton-pulse var(--duration-skeleton-pulse) ease-in-out infinite;
+}
+
+@keyframes ds-skeleton-pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-skeleton {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
-  }
-
-  .carousel-item {
-    transition: none !important;
   }
 }

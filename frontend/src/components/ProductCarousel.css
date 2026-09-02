@@ -1,0 +1,123 @@
+/* Карусель витрины. Значения только из :root (DESIGN.md).
+   Полотно карусели стоит вне шкалы глубины: это рамка вокруг фотографии товара, а не
+   поверхность контента, поэтому оно залито secondary и границы не имеет. */
+
+.product-carousel {
+  position: relative;
+  background-color: var(--color-secondary);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-2xl);
+  overflow: hidden;
+}
+
+.product-carousel__slide {
+  display: block;
+  text-align: center;
+}
+
+/* Подпись идёт ступенью body-md весом 600, а не h1: h1 на витрине занят заголовком экрана. */
+.product-carousel__caption {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: var(--space-xl) var(--space-xl) 0;
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-h1);
+  line-height: var(--line-height-body-md);
+  color: var(--color-surface);
+}
+
+.product-carousel__slide:hover .product-carousel__caption {
+  text-decoration: underline;
+}
+
+.product-carousel__image {
+  display: block;
+  height: var(--carousel-image-height);
+  margin: var(--space-2xl) auto;
+  padding: var(--space-xl);
+  border-radius: var(--radius-md);
+  max-width: 100%;
+  object-fit: contain;
+}
+
+/* Стрелки и индикаторы это контролы на заливке secondary, ровно как пункт меню в шапке,
+   поэтому и состояния у них те же: подсветка идёт примесью surface, а не neutral. */
+.product-carousel__control,
+.product-carousel__dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target-min);
+  min-height: var(--touch-target-min);
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-surface);
+  cursor: pointer;
+  transition: background-color var(--duration-state-change);
+}
+
+.product-carousel__control:hover,
+.product-carousel__dot:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--color-surface) 12%,
+    var(--color-secondary)
+  );
+}
+
+.product-carousel__control:active,
+.product-carousel__dot:active {
+  background-color: color-mix(
+    in srgb,
+    var(--color-surface) 20%,
+    var(--color-secondary)
+  );
+}
+
+.product-carousel__control {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.product-carousel__control--prev {
+  left: var(--space-md);
+}
+
+.product-carousel__control--next {
+  right: var(--space-md);
+}
+
+.product-carousel__dots {
+  position: absolute;
+  bottom: var(--space-sm);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  /* 8: расстояние между кнопками в группе. */
+  gap: var(--space-sm);
+}
+
+/* Полоска внутри кнопки, а не сама кнопка: зона нажатия остаётся 44px,
+   а индикатор при этом не разрастается. */
+.product-carousel__bar {
+  display: block;
+  width: var(--space-lg);
+  height: var(--border-control);
+  border-radius: var(--radius-sm);
+  background-color: color-mix(
+    in srgb,
+    var(--color-surface) 40%,
+    var(--color-secondary)
+  );
+  transition: background-color var(--duration-state-change);
+}
+
+.product-carousel__bar--active {
+  background-color: var(--color-surface);
+}
