@@ -76,7 +76,9 @@ const ProductScreen = ({ history, match }) => {
             <Col md={3}>
               <ListGroup variant='flush'>
                 <ListGroup.Item>
-                  <h3>{product.name}</h3>
+                  {/* Название товара это заголовок экрана: в DESIGN.md ступень h1 названа
+                      именно так, а axe на h3 без h1 даёт page-has-heading-one. */}
+                  <h1>{product.name}</h1>
                 </ListGroup.Item>
                 <ListGroup.Item>
                   <Rating
@@ -114,9 +116,16 @@ const ProductScreen = ({ history, match }) => {
                   {product.countInStock > 0 && (
                     <ListGroup.Item>
                       <Row>
-                        <Col>Qty</Col>
+                        {/* Подпись «Qty» уже стоит рядом с полем, ей не хватало только
+                            связи: без for/id axe даёт select-name. */}
+                        <Col>
+                          <Form.Label htmlFor='product-qty' className='mb-0'>
+                            Qty
+                          </Form.Label>
+                        </Col>
                         <Col>
                           <Form.Control
+                            id='product-qty'
                             as='select'
                             value={qty}
                             onChange={(e) => setQty(e.target.value)}
