@@ -44,58 +44,849 @@
   --state-disabled-opacity: 0.4;
   --duration-state-change: 150ms;
   --duration-skeleton-pulse: 1200ms;
+
+  /* Sizes. Не отступы: в шкалу spacing не входят и отступом не используются. */
+  --touch-target-min: 44px;
+  --carousel-image-height: 300px;
+}
+
+/* ============================================================
+   Полотно и типографика
+   Вендорённая тема Bootswatch тянет свой шрифт (Nunito Sans), вес 200,
+   разрядку 1px и капс на всех заголовках. Ступеней с такими значениями
+   в системе нет, поэтому всё это сбрасывается здесь.
+   ============================================================ */
+
+body {
+  font-family: var(--font-text);
+  font-size: var(--font-size-body-md);
+  font-weight: 400;
+  line-height: var(--line-height-body-md);
+  letter-spacing: normal;
+  color: var(--color-secondary);
+  /* Уровень 0, полотно. */
+  background-color: var(--color-neutral);
 }
 
 main {
   min-height: 80vh;
-}
-
-h3 {
-  padding: 1rem 0;
+  /* 64: верхний и нижний отступ основной области. */
+  padding: var(--space-3xl) 0;
 }
 
 h1 {
-  font-size: 1.8rem;
-  padding: 1rem 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-h1);
+  line-height: var(--line-height-h1);
+  color: var(--color-secondary);
+  text-transform: none;
+  letter-spacing: normal;
+  /* 48: отступ под шапкой экрана. */
+  margin: 0 0 var(--space-2xl);
+  padding: 0;
 }
 
-h2 {
-  font-size: 1.4rem;
-  padding: 0.5rem 0;
+/* Заголовок уровнем ниже h1 это тот же body-md весом 600.
+   Четвёртой ступени в системе нет, поэтому h2 и h3 совпадают. */
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-text);
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-h1);
+  line-height: var(--line-height-body-md);
+  color: var(--color-secondary);
+  text-transform: none;
+  letter-spacing: normal;
+  margin: 0 0 var(--space-md);
+  padding: 0;
+}
+
+p {
+  margin: 0 0 var(--space-md);
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+strong {
+  font-weight: var(--font-weight-h1);
+}
+
+/* Ссылка в тексте */
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--duration-state-change);
+}
+
+a:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+a:active {
+  color: color-mix(in srgb, var(--color-primary) 76%, var(--color-secondary));
+}
+
+/* Кольцо фокуса одно на всю систему и никогда не снимается без замены.
+   Перечисление нужно, чтобы перебить box-shadow-фокус бутстрапа: у его правил
+   специфичность выше, чем у голого :focus. */
+:focus,
+.btn:focus,
+.btn:not(:disabled):not(.disabled):active:focus,
+.btn-link:focus,
+.form-control:focus,
+.custom-select:focus,
+.form-check-input:focus,
+.page-link:focus,
+.nav-link:focus,
+.navbar-toggler:focus,
+.dropdown-item:focus,
+.close:focus,
+.carousel-control-prev:focus,
+.carousel-control-next:focus {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: none;
+}
+
+/* ============================================================
+   Кнопки
+   ============================================================ */
+
+.btn {
+  font-family: var(--font-text);
+  font-size: var(--font-size-body-md);
+  font-weight: 400;
+  line-height: var(--line-height-body-md);
+  letter-spacing: normal;
+  text-transform: none;
+  padding: var(--space-sm) var(--space-md);
+  min-height: var(--touch-target-min);
+  border-radius: var(--radius-sm);
+  border: var(--border-hairline) solid transparent;
+  transition: background-color var(--duration-state-change),
+    color var(--duration-state-change),
+    border-color var(--duration-state-change),
+    opacity var(--duration-state-change);
+}
+
+/* Уменьшенной ступени текста в системе нет: btn-sm отличается от btn только
+   тем, что не растягивается, а не кеглем. */
+.btn-sm,
+.btn-group-sm > .btn {
+  font-size: var(--font-size-body-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+}
+
+/* Основная: единственный насыщенный цвет действия на экране. */
+.btn-primary {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.btn-primary:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--color-primary) 88%,
+    var(--color-secondary)
+  );
+  border-color: color-mix(
+    in srgb,
+    var(--color-primary) 88%,
+    var(--color-secondary)
+  );
+  color: var(--color-surface);
+}
+
+.btn-primary:not(:disabled):not(.disabled):active,
+.btn-primary:not(:disabled):not(.disabled).active {
+  background-color: color-mix(
+    in srgb,
+    var(--color-primary) 76%,
+    var(--color-secondary)
+  );
+  border-color: color-mix(
+    in srgb,
+    var(--color-primary) 76%,
+    var(--color-secondary)
+  );
+  color: var(--color-surface);
+}
+
+/* Второстепенная: поверхность, текст и рамка primary.
+   Сюда сведены все варианты бутстрапа, которыми в коде помечено
+   второстепенное действие (btn-light на «Go Back» и на карандаше правки). */
+.btn-light,
+.btn-secondary,
+.btn-outline-primary {
+  background-color: var(--color-surface);
+  border: var(--border-control) solid var(--color-primary);
+  color: var(--color-primary);
+}
+
+.btn-light:hover,
+.btn-secondary:hover,
+.btn-outline-primary:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--color-primary) 8%,
+    var(--color-surface)
+  );
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.btn-light:not(:disabled):not(.disabled):active,
+.btn-secondary:not(:disabled):not(.disabled):active,
+.btn-outline-primary:not(:disabled):not(.disabled):active {
+  background-color: color-mix(
+    in srgb,
+    var(--color-primary) 16%,
+    var(--color-surface)
+  );
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* Кнопка удаления */
+.btn-danger,
+.btn-outline-danger {
+  background-color: var(--color-surface);
+  border: var(--border-control) solid var(--color-destructive);
+  color: var(--color-destructive);
+}
+
+.btn-danger:hover,
+.btn-outline-danger:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--color-destructive) 8%,
+    var(--color-surface)
+  );
+  border-color: var(--color-destructive);
+  color: var(--color-destructive);
+}
+
+.btn-danger:not(:disabled):not(.disabled):active,
+.btn-outline-danger:not(:disabled):not(.disabled):active {
+  background-color: color-mix(
+    in srgb,
+    var(--color-destructive) 16%,
+    var(--color-surface)
+  );
+  border-color: var(--color-destructive);
+  color: var(--color-destructive);
+}
+
+/* Отключённое состояние одинаково для всех кнопок. */
+.btn:disabled,
+.btn.disabled,
+.btn:disabled:hover,
+.btn.disabled:hover {
+  background-color: var(--color-neutral);
+  border-color: var(--color-border);
+  color: var(--color-secondary);
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   Поля ввода
+   ============================================================ */
+
+.form-control,
+.custom-select {
+  font-family: var(--font-text);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  color: var(--color-secondary);
+  background-color: var(--color-surface);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm) var(--space-md);
+  height: auto;
+  min-height: var(--touch-target-min);
+  transition: border-color var(--duration-state-change),
+    background-color var(--duration-state-change),
+    opacity var(--duration-state-change);
+}
+
+select.form-control:not([size]):not([multiple]) {
+  height: auto;
+  min-height: var(--touch-target-min);
+}
+
+.form-control:hover,
+.custom-select:hover {
+  border-color: color-mix(
+    in srgb,
+    var(--color-border) 50%,
+    var(--color-secondary)
+  );
+}
+
+.form-control:focus,
+.custom-select:focus {
+  background-color: var(--color-surface);
+  border-color: var(--color-primary);
+  color: var(--color-secondary);
+}
+
+.form-control::placeholder {
+  color: var(--color-secondary);
+  opacity: var(--state-disabled-opacity);
+}
+
+.form-control:disabled,
+.form-control[readonly] {
+  background-color: var(--color-neutral);
+  color: var(--color-secondary);
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.form-control.is-invalid,
+.was-validated .form-control:invalid {
+  border: var(--border-control) solid var(--color-destructive);
+}
+
+/* Ошибка под полем, а не над ним и не в плейсхолдере. */
+.invalid-feedback {
+  font-size: var(--font-size-body-md);
+  color: var(--color-destructive);
+  margin-top: var(--space-sm);
+}
+
+/* 16 между соседними полями формы, 8 между полем и его подписью. */
+.form-group {
+  margin-bottom: var(--space-md);
+}
+
+.form-group > label,
+.form-group > legend {
+  font-size: var(--font-size-body-md);
+  color: var(--color-secondary);
+  margin-bottom: var(--space-sm);
+}
+
+/* Чекбокс и радио: подпись рядом с контролом, зона нажатия из --touch-target-min.
+   Раскладка бутстрапа (абсолютный input в отступе слева) заменена флексом,
+   чтобы зазор между контролом и подписью брался из шкалы. */
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--touch-target-min);
+  padding-left: 0;
+  margin-bottom: 0;
+}
+
+.form-check-input {
+  position: static;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.form-check-label {
+  margin: 0;
+}
+
+/* Ползунок диапазона */
+input[type='range'] {
+  accent-color: var(--color-primary);
+}
+
+/* ============================================================
+   Поверхности: карточка, список, таблица
+   ============================================================ */
+
+/* Уровень 1. На полотне граница не нужна, глубину даёт перепад фона. */
+.card {
+  background-color: var(--color-surface);
+  border: 0;
+  border-radius: var(--radius-md);
+  /* Клип по контуру карточки: вложенные углы концентричны без второго радиуса. */
+  overflow: hidden;
+}
+
+.card-body {
+  padding: var(--space-lg);
+}
+
+.card-title,
+.card-text {
+  color: inherit;
+}
+
+.list-group-item {
+  background-color: var(--color-surface);
+  color: var(--color-secondary);
+  border-color: var(--color-border);
+  padding: var(--space-md);
+}
+
+.card .list-group-item {
+  border-radius: 0;
+}
+
+.list-group-flush .list-group-item {
+  border-width: 0 0 var(--border-hairline);
+}
+
+.list-group-flush .list-group-item:last-child {
+  border-bottom: 0;
+}
+
+/* Таблица админских списков: прямоугольные строки, разделённые волосяной линией. */
+.table {
+  color: var(--color-secondary);
+  background-color: var(--color-surface);
+  margin-bottom: var(--space-lg);
+}
+
+.table th {
+  font-size: var(--font-size-label-caps);
+  font-weight: var(--font-weight-label-caps);
+  letter-spacing: var(--letter-spacing-label-caps);
+  text-transform: uppercase;
+  color: var(--color-secondary);
+  border-top: 0;
+  border-bottom: var(--border-hairline) solid var(--color-border);
+  padding: var(--space-md);
+  vertical-align: bottom;
+}
+
+.table td {
+  border-top: var(--border-hairline) solid var(--color-border);
+  padding: var(--space-md);
+  vertical-align: middle;
+}
+
+.table-sm th,
+.table-sm td {
+  padding: var(--space-md);
+}
+
+/* Полосатость и сетка рамок заменены одним разделителем строк. */
+.table-striped tbody tr:nth-of-type(odd) {
+  background-color: transparent;
+}
+
+.table-bordered,
+.table-bordered thead th,
+.table-bordered thead td {
+  border: 0;
+}
+
+.table-bordered th,
+.table-bordered td {
+  border-width: 0 0 var(--border-hairline);
+  border-color: var(--color-border);
+}
+
+.table tbody tr {
+  transition: background-color var(--duration-state-change);
+}
+
+.table-hover tbody tr:hover,
+.table tbody tr:hover {
+  background-color: var(--color-neutral);
+  color: var(--color-secondary);
+}
+
+.table tbody tr:active {
+  background-color: color-mix(
+    in srgb,
+    var(--color-neutral) 60%,
+    var(--color-secondary)
+  );
+}
+
+/* Крупное изображение товара на его странице. */
+.img-fluid {
+  border-radius: var(--radius-md);
+}
+
+/* Миниатюра товара в строке корзины и заказа: вложенный элемент скругляется
+   ступенью ниже контейнера. */
+.rounded {
+  border-radius: var(--radius-sm) !important;
+}
+
+/* ============================================================
+   Сообщение (Message / Alert)
+   ============================================================ */
+
+.alert {
+  font-size: var(--font-size-body-md);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+
+/* Ошибка и неуспешный запрос. */
+.alert-danger {
+  background-color: color-mix(
+    in srgb,
+    var(--color-destructive) 8%,
+    var(--color-surface)
+  );
+  border-color: var(--color-destructive);
+  color: var(--color-destructive);
+}
+
+/* Подтверждение и завершённость: оплачен, доставлен, форма сохранена. */
+.alert-success {
+  background-color: color-mix(
+    in srgb,
+    var(--color-accent) 8%,
+    var(--color-surface)
+  );
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* Пустое состояние: блок уровня 1 с отступом 32. Пустой результат не ошибка,
+   поэтому ни destructive, ни accent здесь нет. */
+.alert-info {
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-secondary);
+  padding: var(--space-xl);
+}
+
+.alert-danger a,
+.alert-success a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* ============================================================
+   Пагинация
+   ============================================================ */
+
+.pagination {
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+
+.page-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target-min);
+  min-height: var(--touch-target-min);
+  font-size: var(--font-size-body-md);
+  color: var(--color-secondary);
+  background-color: var(--color-surface);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm) var(--space-md);
+  transition: background-color var(--duration-state-change),
+    color var(--duration-state-change),
+    border-color var(--duration-state-change);
+}
+
+.page-item:first-child .page-link,
+.page-item:last-child .page-link {
+  border-radius: var(--radius-sm);
+}
+
+.page-item:not(:first-child) .page-link {
+  margin-left: 0;
+}
+
+.page-link:hover {
+  background-color: var(--color-neutral);
+  border-color: var(--color-border);
+  color: var(--color-secondary);
+  text-decoration: none;
+}
+
+.page-link:active {
+  background-color: color-mix(
+    in srgb,
+    var(--color-neutral) 60%,
+    var(--color-secondary)
+  );
+}
+
+.page-item.active .page-link {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.page-item.disabled .page-link {
+  background-color: var(--color-neutral);
+  border-color: var(--color-border);
+  color: var(--color-secondary);
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   Шапка и подвал: залиты secondary и стоят вне шкалы глубины.
+   ============================================================ */
+
+.navbar {
+  font-size: var(--font-size-body-md);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  padding: var(--space-md);
+}
+
+.bg-dark {
+  background-color: var(--color-secondary) !important;
+}
+
+.navbar-dark .navbar-brand {
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-h1);
+  color: var(--color-surface);
+}
+
+.navbar-dark .navbar-nav .nav-link {
+  color: var(--color-surface);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-state-change),
+    color var(--duration-state-change);
+}
+
+/* Пункт меню в шапке */
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .show > .nav-link {
+  background-color: color-mix(
+    in srgb,
+    var(--color-surface) 12%,
+    var(--color-secondary)
+  );
+  color: var(--color-surface);
+  text-decoration: none;
+}
+
+.navbar-dark .navbar-nav .nav-link:active,
+.navbar-dark .navbar-nav .active > .nav-link {
+  background-color: color-mix(
+    in srgb,
+    var(--color-surface) 20%,
+    var(--color-secondary)
+  );
+  color: var(--color-surface);
+}
+
+.navbar-dark .navbar-toggler {
+  border-color: var(--color-border);
+  border-radius: var(--radius-sm);
+  min-height: var(--touch-target-min);
+}
+
+/* Уровень 2, временный слой: поверхность плюс волосяная граница.
+   Отступа внутри меню нет, поэтому радиус пунктов равен нулю, а внешний угол
+   режется клипом контейнера: дуги остаются концентричными. */
+.dropdown-menu {
+  font-size: var(--font-size-body-md);
+  text-transform: none;
+  color: var(--color-secondary);
+  background-color: var(--color-surface);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0;
+  overflow: hidden;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  color: var(--color-secondary);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: 0;
+  transition: background-color var(--duration-state-change),
+    color var(--duration-state-change);
+}
+
+.dropdown-item:hover {
+  background-color: var(--color-neutral);
+  color: var(--color-secondary);
+}
+
+.dropdown-item:active {
+  background-color: color-mix(
+    in srgb,
+    var(--color-neutral) 60%,
+    var(--color-secondary)
+  );
+  color: var(--color-secondary);
+}
+
+footer {
+  background-color: var(--color-secondary);
+  color: var(--color-surface);
+  padding: var(--space-xl) 0;
+}
+
+/* ============================================================
+   Шаги оформления заказа (Nav вне шапки)
+   ============================================================ */
+
+/* Вендорённая тема раздвигает пункты на 2rem поверх собственных отступов ссылки.
+   Расстояние между шагами даёт padding самой ссылки, второй отступ здесь лишний. */
+.nav:not(.navbar-nav) .nav-item {
+  margin-right: 0;
+}
+
+.nav-link {
+  color: var(--color-primary);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  transition: color var(--duration-state-change);
+}
+
+.nav-link:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.nav-link.disabled {
+  color: var(--color-secondary);
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   Карточка товара и рейтинг
+   ============================================================ */
+
+.product-card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  transition: background-color var(--duration-state-change);
+}
+
+.product-card:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--color-neutral) 40%,
+    var(--color-surface)
+  );
+}
+
+.product-card:active {
+  background-color: var(--color-neutral);
+}
+
+/* Название товара в сетке идёт ступенью body-md цветом secondary
+   и уходит в primary только при наведении на карточку. */
+.product-card a {
+  color: var(--color-secondary);
+}
+
+.product-card a:hover {
+  text-decoration: none;
+}
+
+.product-card:hover .card-title {
+  color: var(--color-primary);
+}
+
+.product-card .card-img-top {
+  border-radius: 0;
+}
+
+.product-card .card-title {
+  margin-bottom: var(--space-sm);
+}
+
+.product-card .card-body > .card-text {
+  margin-bottom: var(--space-md);
+}
+
+.product-card .card-body > .card-text:last-child {
+  margin-bottom: 0;
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--color-secondary);
 }
 
 .rating span {
-  margin: 0.1rem;
+  margin: 0;
 }
 
-/* carousel */
+/* Подпись «N reviews» не переносится: в колонке витрины строка рейтинга
+   умещается целиком, а перенос рвал бы её на две. */
+.rating span:last-child {
+  white-space: nowrap;
+}
+
+/* ============================================================
+   Карусель
+   ============================================================ */
+
+.carousel {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin-bottom: var(--space-2xl);
+}
+
 .carousel-item-next,
 .carousel-item-prev,
 .carousel-item.active {
   display: flex;
 }
+
 .carousel-caption {
   position: absolute;
   top: 0;
 }
 
 .carousel-caption h2 {
-  color: #fff;
+  color: var(--color-surface);
 }
 
 .carousel img {
-  height: 300px;
-  padding: 30px;
-  margin: 40px;
-  border-radius: 50%;
-  margin-left: auto;
-  margin-right: auto;
+  height: var(--carousel-image-height);
+  padding: var(--space-xl);
+  margin: var(--space-2xl) auto;
+  /* 50% в системе запрещён: ступеней скругления две. */
+  border-radius: var(--radius-md);
 }
+
 .carousel a {
   margin: 0 auto;
 }
-@media (max-width: 900px) {
-  .carousel-caption h2 {
-    font-size: 2.5vw;
+
+/* ============================================================
+   Загрузка
+   ============================================================ */
+
+.spinner-border {
+  color: var(--color-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+
+  .carousel-item {
+    transition: none !important;
   }
 }

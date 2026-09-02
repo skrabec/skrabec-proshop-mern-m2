@@ -129,8 +129,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  /* 44px это минимальная зона нажатия из секции Accessibility, не отступ. */
-  min-height: 44px;
+  /* Минимальная зона нажатия из секции Accessibility, не отступ. */
+  min-height: var(--touch-target-min);
   margin: 0;
 }
 
@@ -325,10 +325,6 @@
 .ds-skeleton--value {
   height: var(--space-xl);
   margin-top: var(--space-sm);
-}
-
-.ds-skeleton--label {
-  width: 50%;
 }
 
 @keyframes ds-skeleton-pulse {
