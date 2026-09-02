@@ -222,19 +222,19 @@ Lighthouse CLI `--only-categories=accessibility` и axe-core 4.13.0 прямо �
 Снимки экрана:
 
 <дашборд в обычном состоянии>
-![screenshot](\screenshots\orders.png)
+![screenshot](/screenshots/orders.png)
 <дашборд с пустым результатом фильтра>
-![screenshot](\screenshots\empty_filter.png)
+![screenshot](/screenshots/empty_filter.png)
 <любой интерактивный элемент в состоянии фокуса, рамка видна>
-![screenshot](\screenshots\focus.png)
+![screenshot](/screenshots/focus.png)
 
 Переработанный дашборд:
 <дашборд в обычном состоянии>
-![screenshot](screenshots\Dashboard_reworked.png)
+![screenshot](screenshots/Dashboard_reworked.png)
 <дашборд с пустым результатом фильтра>
-![screenshot](screenshots\empty_reworked.png)
+![screenshot](screenshots/empty_reworked.png)
 <любой интерактивный элемент в состоянии фокуса, рамка видна>
-![screenshot](\screenshots\focus_reworked.png)
+![screenshot](/screenshots/focus_reworked.png)
 
 ## Редизайн существующих страниц
 
@@ -253,17 +253,17 @@ Lighthouse CLI `--only-categories=accessibility` и axe-core 4.13.0 прямо �
 Снимки:
 
 <страница 1, до>
-![screenshot](\screenshots\main_page.png)
+![screenshot](/screenshots/main_page.png)
 <страница 1, после>
-![screenshot](\screenshots\main_page_redesigned.png)
+![screenshot](/screenshots/main_page_redesigned.png)
 <страница 2, до>  
-![screenshot](\screenshots\product_page.png)
+![screenshot](/screenshots/product_page.png)
 <страница 2, после>
-![screenshot](\screenshots\product_details_redesigned.png)
+![screenshot](/screenshots/product_details_redesigned.png)
 <страница 3, до>
-![screenshot](\screenshots\shopping_cart.png)
+![screenshot](/screenshots/shopping_cart.png)
 <страница 3, после>
-![screenshot](\screenshots\cart_redesigned.png)
+![screenshot](/screenshots/cart_redesigned.png)
 
 ## Лог работы
 
