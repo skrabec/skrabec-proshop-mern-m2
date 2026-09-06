@@ -72,7 +72,7 @@ Returns: a JSON object.
   updatedAt — ISO 8601 in UTC, ending in 'Z': the moment the order last changed.
   allowedNextStatuses — statuses reachable right now. An empty array means no transition is possible at all, either because a dependency is missing or because the order is terminal. It never means the order is missing.
 
-Failures: an unknown or malformed id returns a text starting with REFUSED and a code — NOT_FOUND (the answer lists the short ids the server knows) or INVALID_ID. Every refusal from this server is permanent: the same arguments will never succeed on retry, so change the arguments instead of repeating the call.
+Failures: a text starting with REFUSED and a code — NOT_FOUND (no order with that id; the answer does not list the ids the server knows, ask the user for the right one), INVALID_ID (the id is not 24 or 6 lowercase hex characters), or CORRUPTED_STATE (the stored flags are isPaid false with isDelivered true, so no status can be derived: the data is inconsistent, no tool on this server can repair it, stop and report to the user). Every refusal from this server is permanent: the same arguments will never succeed on retry, so change the arguments instead of repeating the call.
 
 Example: read_order_state({"orderId": "7f3a91"}) -> {"orderId": "65f1c2a4e8b41d00127f3a91", "shortId": "7f3a91", "status": "new", "paymentMethod": null, "isPaid": false, "isDelivered": false, "totalPrice": 149.98, "updatedAt": "2026-08-14T09:12:33.512Z", "allowedNextStatuses": []} — the array is empty because no payment method has been chosen, not because the order is finished.`,
     inputSchema: { orderId: orderIdSchema },

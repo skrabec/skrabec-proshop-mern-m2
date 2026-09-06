@@ -1,4 +1,4 @@
-# CLAUDE.md
+# [CLAUDE.md](http://CLAUDE.md)
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
@@ -41,13 +41,15 @@ Brings up mongo + api (nodemon, bind-mounted `backend/` and `uploads/`) + client
 
 Root `.env` (gitignored), read only by `backend/server.js` and `backend/seeder.js` — the frontend never reads it:
 
-| Variable | Purpose |
-| --- | --- |
-| `NODE_ENV` | `development` enables morgan logging + `GET /` health text; `production` serves `frontend/build` and strips error stacks |
-| `PORT` | API port, default `5000` |
-| `MONGO_URI` | passed to `mongoose.connect` |
-| `JWT_SECRET` | signs/verifies JWTs (payload field `id`, 30d expiry) |
-| `PAYPAL_CLIENT_ID` | returned by `GET /api/config/paypal` |
+
+| Variable           | Purpose                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `NODE_ENV`         | `development` enables morgan logging + `GET /` health text; `production` serves `frontend/build` and strips error stacks |
+| `PORT`             | API port, default `5000`                                                                                                 |
+| `MONGO_URI`        | passed to `mongoose.connect`                                                                                             |
+| `JWT_SECRET`       | signs/verifies JWTs (payload field `id`, 30d expiry)                                                                     |
+| `PAYPAL_CLIENT_ID` | returned by `GET /api/config/paypal`                                                                                     |
+
 
 Seeded accounts (password `123456` for all): `admin@example.com` (admin), `john@example.com`, `jane@example.com`.
 
@@ -85,6 +87,8 @@ Full C4 container diagram: `docs/architecture.md`. Data-model/auth/error-handlin
 - `POST /api/products` creates a placeholder (`Sample name`, price `0`); real fields are set by a later `PUT`.
 - Uploads: `upload.single('image')` in `backend/routes/uploadRoutes.js`, jpg/jpeg/png only (extension + MIME checked), written to `uploads/`, served at `/uploads`. This route has no auth middleware even though only admin screens call it.
 
+
+
 ### Frontend conventions
 
 - React 19 function components, default export. CRA local imports **omit** the `.js` extension (opposite of the backend).
@@ -97,6 +101,8 @@ Full C4 container diagram: `docs/architecture.md`. Data-model/auth/error-handlin
 - Axios calls use relative `/api/...` paths only (dev proxy is `http://127.0.0.1:5000`, hardcoded in `frontend/package.json`) — never hardcode `localhost:5000`.
 - Admin screens live under `/admin/...` and gate on `userInfo.isAdmin` from `state.userLogin`.
 
+
+
 ### Redux (classic, not RTK)
 
 `frontend/src/store.js` uses `createStore` + `combineReducers` + `redux-thunk`. Do not introduce slices, `createAsyncThunk`, or RTK Query.
@@ -107,6 +113,11 @@ Full C4 container diagram: `docs/architecture.md`. Data-model/auth/error-handlin
 - Reducers return `{ loading, error, ...data }`; dispatch a `_RESET` action after create/update flows complete.
 - `localStorage` keys: `cartItems`, `userInfo`, `shippingAddress`, `paymentMethod`, hydrated into `initialState` in `store.js`. Cart line items key off `product` (the product `_id`), not `_id`.
 
+
+
 ### Adding a new MongoDB model
 
 Update the matching array in `backend/data/users.js` or `backend/data/products.js` and run `npm run data:destroy && npm run data:import` — otherwise local dev/seeded data won't reflect the new model and things silently break.
+
+@DESIGN.md
+При любой работе над интерфейсом, дизайном или вёрсткой по макету сначала прочитай ./DESIGN.md и следуй ему. Новых токенов, цветов, шрифтов и значений отступов не заводи: если нужного значения в файле нет, скажи об этом и предложи добавить его в DESIGN.md, а не подставляй своё.

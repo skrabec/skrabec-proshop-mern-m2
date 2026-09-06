@@ -5,16 +5,18 @@ import Rating from './Rating'
 
 const Product = ({ product }) => {
   return (
-    <Card className='my-3 p-3 rounded'>
+    <Card className='product-card my-3'>
       <Link to={`/product/${product._id}`}>
-        <Card.Img src={product.image} variant='top' />
+        {/* Ссылка вокруг одной картинки берёт доступное имя из alt: без него
+            axe даёт image-alt (critical) и link-name (serious). */}
+        <Card.Img src={product.image} alt={product.name} variant='top' />
       </Link>
 
       <Card.Body>
         <Link to={`/product/${product._id}`}>
-          <Card.Title as='div'>
-            <strong>{product.name}</strong>
-          </Card.Title>
+          {/* Название это заголовок карточки, а не «крупный текст»: h2 после h1 экрана
+              не пропускает уровень. Ступень та же, body-md весом 600, её задаёт index.css. */}
+          <Card.Title as='h2'>{product.name}</Card.Title>
         </Link>
 
         <Card.Text as='div'>
@@ -24,7 +26,9 @@ const Product = ({ product }) => {
           />
         </Card.Text>
 
-        <Card.Text as='h3'>${product.price}</Card.Text>
+        <Card.Text as='div'>
+          <strong>${product.price}</strong>
+        </Card.Text>
       </Card.Body>
     </Card>
   )

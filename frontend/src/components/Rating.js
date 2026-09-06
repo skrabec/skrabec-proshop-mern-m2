@@ -1,6 +1,7 @@
 import React from 'react'
 
-const Rating = ({ value, text, color = '#f8e825' }) => {
+// Звезда это иконка, а иконки в системе идут цветом secondary. Жёлтого в палитре нет.
+const Rating = ({ value, text, color = 'var(--color-secondary)' }) => {
   return (
     <div className='rating'>
       <span>

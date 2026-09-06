@@ -50,7 +50,14 @@ const CartScreen = ({ match, location, history }) => {
                   </Col>
                   <Col md={2}>${item.price}</Col>
                   <Col md={2}>
+                    {/* Столбец подписан положением, а не текстом, поэтому лейбл скрыт
+                        визуально: видимая подпись в каждой строке дублировала бы соседние.
+                        Отступление записано в ACCESSIBILITY.md, раздел 9. */}
+                    <Form.Label htmlFor={`cart-qty-${item.product}`} srOnly>
+                      Quantity of {item.name}
+                    </Form.Label>
                     <Form.Control
+                      id={`cart-qty-${item.product}`}
                       as='select'
                       value={item.qty}
                       onChange={(e) =>
@@ -69,10 +76,11 @@ const CartScreen = ({ match, location, history }) => {
                   <Col md={2}>
                     <Button
                       type='button'
-                      variant='light'
+                      variant='outline-danger'
+                      aria-label={`Remove ${item.name} from cart`}
                       onClick={() => removeFromCartHandler(item.product)}
                     >
-                      <i className='fas fa-trash'></i>
+                      <i className='fas fa-trash' aria-hidden='true'></i>
                     </Button>
                   </Col>
                 </Row>

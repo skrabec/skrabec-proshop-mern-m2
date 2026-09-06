@@ -19,7 +19,12 @@ import {
   ORDER_DELIVER_FAIL,
   ORDER_DELIVER_SUCCESS,
   ORDER_DELIVER_REQUEST,
+  ORDER_STATUS_UPDATE_REQUEST,
+  ORDER_STATUS_UPDATE_SUCCESS,
+  ORDER_STATUS_UPDATE_FAIL,
+  ORDER_STATUS_UPDATE_RESET,
 } from '../constants/orderConstants'
+import { allowedNextStatuses, describeDependency } from '../utils/orderStatus'
 import { logout } from './userActions'
 
 export const createOrder = (order) => async (dispatch, getState) => {
@@ -186,6 +191,82 @@ export const deliverOrder = (order) => async (dispatch, getState) => {
       payload: message,
     })
   }
+}
+
+/**
+ * Отметка «оплачен» из админского дашборда идёт тем же маршрутом, что и оплата через
+ * PayPal, а контроллер читает из тела запроса id, status, update_time и
+ * payer.email_address. Поэтому тело обязано иметь форму paymentResult, и значения в нём
+ * говорят правду о происхождении записи: заказ отметил администратор, а не провайдер.
+ */
+const adminPaymentResult = (userInfo) => ({
+  id: `admin-${userInfo._id}`,
+  status: 'MARKED_BY_ADMIN',
+  update_time: new Date().toISOString(),
+  payer: { email_address: userInfo.email },
+})
+
+/**
+ * Перевод заказа в следующий статус с дашборда. Переход разрешает та же таблица, что и в
+ * MCP-сервере модуля 3 (frontend/src/utils/orderStatus.js): в 'paid' заказ не уходит, пока
+ * у него не выбран способ оплаты. Проверка стоит и здесь, а не только в разметке, чтобы
+ * запрет не обходился повторным кликом по кнопке, которую успели включить.
+ */
+export const updateOrderStatus = (order, nextStatus) => async (
+  dispatch,
+  getState
+) => {
+  try {
+    dispatch({
+      type: ORDER_STATUS_UPDATE_REQUEST,
+      payload: { orderId: order._id, nextStatus },
+    })
+
+    if (!allowedNextStatuses(order).includes(nextStatus)) {
+      throw new Error(describeDependency(order))
+    }
+
+    const {
+      userLogin: { userInfo },
+    } = getState()
+
+    const config = {
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${userInfo.token}`,
+      },
+    }
+
+    const { data } =
+      nextStatus === 'paid'
+        ? await axios.put(
+            `/api/orders/${order._id}/pay`,
+            adminPaymentResult(userInfo),
+            config
+          )
+        : await axios.put(`/api/orders/${order._id}/deliver`, {}, config)
+
+    dispatch({
+      type: ORDER_STATUS_UPDATE_SUCCESS,
+      payload: data,
+    })
+  } catch (error) {
+    const message =
+      error.response && error.response.data.message
+        ? error.response.data.message
+        : error.message
+    if (message === 'Not authorized, token failed') {
+      dispatch(logout())
+    }
+    dispatch({
+      type: ORDER_STATUS_UPDATE_FAIL,
+      payload: message,
+    })
+  }
+}
+
+export const resetOrderStatusUpdate = () => (dispatch) => {
+  dispatch({ type: ORDER_STATUS_UPDATE_RESET })
 }
 
 export const listMyOrders = () => async (dispatch, getState) => {

@@ -1,0 +1,355 @@
+/* Стили дашборда. Все значения берутся из :root в index.css (токены DESIGN.md).
+   Сырых цветов, произвольных отступов и box-shadow здесь быть не должно:
+   глубина задаётся контрастом фона, а не тенью. */
+
+.dashboard {
+  font-family: var(--font-text);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  color: var(--color-secondary);
+  background-color: var(--color-neutral);
+  padding: var(--space-3xl) var(--space-xl);
+  border-radius: var(--radius-md);
+}
+
+/* Кольцо фокуса общее для всех контролов экрана и никогда не снимается без замены. */
+.dashboard :focus,
+.dashboard :focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: none;
+}
+
+.dashboard__header {
+  margin-bottom: var(--space-2xl);
+}
+
+.dashboard__title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-h1);
+  line-height: var(--line-height-h1);
+  color: var(--color-secondary);
+  margin: 0;
+  padding: 0;
+  /* Вендорённая тема bootstrap.min.css переводит h1 в капс и разряжает на 3px.
+     Ступень h1 в DESIGN.md ни того, ни другого не имеет, поэтому сбрасываем. */
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.dashboard__subtitle {
+  margin: var(--space-sm) 0 0;
+  color: color-mix(in srgb, var(--color-secondary) 70%, var(--color-neutral));
+}
+
+.ds-label {
+  display: block;
+  font-size: var(--font-size-label-caps);
+  font-weight: var(--font-weight-label-caps);
+  letter-spacing: var(--letter-spacing-label-caps);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-secondary) 70%, var(--color-neutral));
+  margin-bottom: var(--space-sm);
+}
+
+/* Показатели: уровень 1, поверхность контента на полотне. */
+.ds-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-lg);
+  margin-bottom: var(--space-2xl);
+}
+
+.ds-tile {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+}
+
+.ds-tile__value {
+  font-family: var(--font-display);
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-h1);
+  line-height: var(--line-height-h1);
+}
+
+.ds-tile__value--paid {
+  color: var(--color-primary);
+}
+
+.ds-tile__value--delivered {
+  color: var(--color-accent);
+}
+
+/* Панель фильтров: уровень 1. */
+.ds-panel {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-xl);
+  margin-bottom: var(--space-lg);
+}
+
+.ds-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.ds-panel__body {
+  margin-top: var(--space-lg);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-lg);
+}
+
+.ds-panel__body--collapsed {
+  display: none;
+}
+
+.ds-field {
+  min-width: 0;
+}
+
+/* Выбор статуса: одно значение из четырёх, поэтому радиогруппа, а не кнопки. */
+.ds-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.ds-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.ds-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  /* Минимальная зона нажатия из секции Accessibility, не отступ. */
+  min-height: var(--touch-target-min);
+  margin: 0;
+}
+
+/* Поле поиска */
+.dashboard .ds-input {
+  font: inherit;
+  width: 100%;
+  height: auto;
+  color: var(--color-secondary);
+  background-color: var(--color-surface);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm) var(--space-md);
+  transition: border-color var(--duration-state-change);
+}
+
+.dashboard .ds-input:hover {
+  border-color: color-mix(in srgb, var(--color-border) 50%, var(--color-secondary));
+}
+
+.dashboard .ds-input:focus {
+  border-color: var(--color-primary);
+}
+
+.dashboard .ds-input::placeholder {
+  color: var(--color-secondary);
+  opacity: var(--state-disabled-opacity);
+}
+
+/* Таблица заказов: уровень 1, без скруглений по DESIGN.md. */
+.ds-table-wrap {
+  background-color: var(--color-surface);
+  padding: var(--space-lg);
+  overflow-x: auto;
+}
+
+/* Скелетон живёт в ячейках той же таблицы, поэтому своей сетки ему не нужно:
+   ширина колонок, высота строки и шапка достаются ему от таблицы с данными. */
+
+.dashboard .ds-table {
+  width: 100%;
+  margin: 0;
+  color: var(--color-secondary);
+  border-collapse: collapse;
+}
+
+.dashboard .ds-table th {
+  font-size: var(--font-size-label-caps);
+  font-weight: var(--font-weight-label-caps);
+  letter-spacing: var(--letter-spacing-label-caps);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-secondary) 70%, var(--color-neutral));
+  border-bottom: var(--border-hairline) solid var(--color-border);
+  border-top: 0;
+  padding: var(--space-md);
+  vertical-align: bottom;
+}
+
+.dashboard .ds-table td {
+  border-top: var(--border-hairline) solid var(--color-border);
+  padding: var(--space-md);
+  vertical-align: middle;
+}
+
+.dashboard .ds-table tbody tr {
+  transition: background-color var(--duration-state-change);
+}
+
+.dashboard .ds-table tbody tr:hover {
+  background-color: var(--color-neutral);
+}
+
+.ds-muted {
+  color: color-mix(in srgb, var(--color-secondary) 70%, var(--color-neutral));
+}
+
+
+/* Бейдж статуса: индикатор, состояний не имеет.
+   Его палитра переехала в components/OrderStatusBadge.css, потому что бейдж рисуется
+   не только на этом экране. */
+
+/* Ссылка в таблице */
+.dashboard .ds-link {
+  color: var(--color-primary);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: color var(--duration-state-change);
+}
+
+.dashboard .ds-link:hover {
+  text-decoration: underline;
+}
+
+.dashboard .ds-link:active {
+  color: color-mix(in srgb, var(--color-primary) 76%, var(--color-secondary));
+}
+
+/* Кнопки экрана: сброс фильтров, сворачивание панели, переход заказа в следующий статус */
+.ds-button {
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+  border: var(--border-hairline) solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm) var(--space-md);
+  /* Минимальная зона нажатия из секции Accessibility, не отступ. */
+  min-height: var(--touch-target-min);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-state-change);
+}
+
+.ds-button:hover {
+  background-color: color-mix(in srgb, var(--color-primary) 88%, var(--color-secondary));
+}
+
+.ds-button:active {
+  background-color: color-mix(in srgb, var(--color-primary) 76%, var(--color-secondary));
+}
+
+/* Второстепенная кнопка: поверхность, текст и рамка primary. */
+.ds-button--ghost {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border-width: var(--border-control);
+}
+
+.ds-button--ghost:hover {
+  background-color: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+}
+
+.ds-button--ghost:active {
+  background-color: color-mix(in srgb, var(--color-primary) 16%, var(--color-surface));
+}
+
+/* Отключённое состояние одинаково для всех кнопок. */
+.ds-button:disabled,
+.ds-button:disabled:hover {
+  background-color: var(--color-neutral);
+  border-color: var(--color-border);
+  color: var(--color-secondary);
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
+}
+
+/* Ячейка перехода: кнопка и, если переход закрыт зависимостью, причина под ней. */
+.ds-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+/* Причина запрета это факт, а не сбой, поэтому она набрана служебным цветом строки,
+   а не destructive: невыбранный способ оплаты ошибкой не является. */
+.ds-action__reason {
+  white-space: normal;
+  color: color-mix(in srgb, var(--color-secondary) 70%, var(--color-neutral));
+}
+
+/* Пустое состояние фильтра */
+.ds-empty {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-xl);
+  text-align: center;
+}
+
+.ds-empty__text {
+  margin: var(--space-sm) 0 var(--space-lg);
+}
+
+/* Состояние ошибки: уровень 2, волосяная граница вместо тени */
+.ds-error {
+  background-color: color-mix(in srgb, var(--color-destructive) 8%, var(--color-surface));
+  border: var(--border-hairline) solid var(--color-destructive);
+  border-radius: var(--radius-md);
+  color: var(--color-destructive);
+  padding: var(--space-xl);
+}
+
+/* Тот же блок в роли сообщения над таблицей: внутренний отступ сообщения по DESIGN.md
+   это 24, а 32 остаётся у экрана целиком, где блок ошибки заменяет собой весь контент. */
+.ds-error--message {
+  padding: var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+
+.ds-error__title {
+  font-size: var(--font-size-label-caps);
+  font-weight: var(--font-weight-label-caps);
+  letter-spacing: var(--letter-spacing-label-caps);
+  text-transform: uppercase;
+  margin-bottom: var(--space-sm);
+}
+
+/* Скелетон загрузки. Сам примитив `.ds-skeleton` и его пульсация живут в index.css:
+   заглушки рисуются не только на этом экране. Здесь только высота блока в плитке. */
+.ds-skeleton--value {
+  height: var(--space-xl);
+  margin-top: var(--space-sm);
+}
+
+/* lg и шире: панель фильтров развёрнута всегда, кнопка сворачивания не нужна. */
+@media (min-width: 992px) {
+  .ds-panel__toggle {
+    display: none;
+  }
+
+  .ds-panel__body--collapsed {
+    display: grid;
+  }
+}
+
+@media (max-width: 576px) {
+  .dashboard {
+    padding: var(--space-xl) var(--space-md);
+  }
+}

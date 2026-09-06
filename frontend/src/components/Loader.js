@@ -7,9 +7,9 @@ const Loader = () => {
       animation='border'
       role='status'
       style={{
-        width: '100px',
-        height: '100px',
-        margin: 'auto',
+        width: 'var(--space-2xl)',
+        height: 'var(--space-2xl)',
+        margin: 'var(--space-2xl) auto',
         display: 'block',
       }}
     >

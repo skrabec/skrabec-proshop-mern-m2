@@ -197,8 +197,7 @@ function findOrder(orders, orderId) {
 
   if (!order) {
     throw new OrderRuleError(
-      `Order '${value}' not found. Known orders (short ids): ` +
-        `${orders.map((candidate) => shortId(candidate._id)).join(', ')}.`,
+      `Order '${value}' not found. Check the id with the person who gave it to you.`,
       'NOT_FOUND'
     )
   }
@@ -234,7 +233,7 @@ export function setPaymentMethod(orderId, action, method, dataFile = DEFAULT_DAT
 
   assertPaymentMethodChangeAllowed(order, action, method)
 
-  order.paymentMethod = action === 'set' ? method : ''
+  order.paymentMethod = action === 'set' ? method : null
   order.updatedAt = new Date().toISOString()
   saveOrders(orders, dataFile)
 

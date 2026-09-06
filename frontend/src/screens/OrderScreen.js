@@ -105,7 +105,7 @@ const OrderScreen = ({ match, history }) => {
                   Delivered on {order.deliveredAt}
                 </Message>
               ) : (
-                <Message variant='danger'>Not Delivered</Message>
+                <Message>Not Delivered</Message>
               )}
             </ListGroup.Item>
 
@@ -118,7 +118,7 @@ const OrderScreen = ({ match, history }) => {
               {order.isPaid ? (
                 <Message variant='success'>Paid on {order.paidAt}</Message>
               ) : (
-                <Message variant='danger'>Not Paid</Message>
+                <Message>Not Paid</Message>
               )}
             </ListGroup.Item>
 
