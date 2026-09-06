@@ -56,7 +56,10 @@
 /* Показатели: уровень 1, поверхность контента на полотне. */
 .ds-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(var(--dashboard-tile-min-width), 1fr)
+  );
   gap: var(--space-lg);
   margin-bottom: var(--space-2xl);
 }
@@ -100,7 +103,10 @@
 .ds-panel__body {
   margin-top: var(--space-lg);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(var(--dashboard-field-min-width), 1fr)
+  );
   gap: var(--space-lg);
 }
 
@@ -320,6 +326,12 @@
 .ds-error--message {
   padding: var(--space-lg);
   margin-bottom: var(--space-lg);
+}
+
+/* Действие «повторить» внутри блока ошибки. 24 это расстояние между блоками внутри одной
+   секции по шкале отступов, своего значения тут не заводится. */
+.ds-error__action {
+  margin-top: var(--space-lg);
 }
 
 .ds-error__title {

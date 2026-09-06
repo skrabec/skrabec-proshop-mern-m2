@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Spinner } from 'react-bootstrap'
 import { useDispatch, useSelector } from 'react-redux'
@@ -65,6 +65,10 @@ const DashboardScreen = ({ history }) => {
   const userLogin = useSelector((state) => state.userLogin)
   const { userInfo } = userLogin
 
+  // Строка состояния над таблицей, она же место, куда уходит фокус после повтора запроса.
+  const statusRef = useRef(null)
+  const retryingRef = useRef(false)
+
   useEffect(() => {
     if (userInfo && userInfo.isAdmin) {
       dispatch(listOrders())
@@ -72,6 +76,22 @@ const DashboardScreen = ({ history }) => {
       history.push('/login')
     }
   }, [dispatch, history, userInfo])
+
+  // Повтор запроса. ORDER_LIST_REQUEST гасит error, поэтому блок ошибки вместе с самой
+  // кнопкой пропадает из DOM в том же кадре, и фокус иначе улетел бы на body. Переносим
+  // его на строку состояния: она стоит на месте пропавшего блока и говорит, что идёт
+  // загрузка. Дальше по Tab идёт таблица, то есть порядок обхода не рвётся.
+  const retryLoad = () => {
+    retryingRef.current = true
+    dispatch(listOrders())
+  }
+
+  useEffect(() => {
+    if (retryingRef.current && loading && statusRef.current) {
+      retryingRef.current = false
+      statusRef.current.focus()
+    }
+  }, [loading])
 
   // Слайс смены статуса живёт дольше экрана, поэтому сообщение об ошибке гасится
   // при уходе с дашборда, а не остаётся ждать следующего захода.
@@ -219,6 +239,15 @@ const DashboardScreen = ({ history }) => {
         <div className='ds-error' role='alert'>
           <div className='ds-error__title'>Request failed</div>
           <div>{error}</div>
+          {/* Ошибка загрузки заменяет собой весь экран, других действий на нём не
+              остаётся, поэтому повтор запроса это основная кнопка, а не второстепенная. */}
+          <button
+            type='button'
+            className='ds-button ds-error__action'
+            onClick={retryLoad}
+          >
+            Load orders again
+          </button>
         </div>
       ) : (
         <>
@@ -306,7 +335,7 @@ const DashboardScreen = ({ history }) => {
             </div>
           </section>
 
-          <p aria-live='polite' className='ds-muted'>
+          <p aria-live='polite' className='ds-muted' ref={statusRef} tabIndex={-1}>
             {loading
               ? 'Loading orders'
               : `Showing ${visible.length} of ${rows.length} orders`}

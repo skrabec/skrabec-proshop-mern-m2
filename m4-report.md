@@ -87,11 +87,11 @@ redux-thunk. JSON-файл `mcp/data/orders.json` служит источник�
 имела на тот момент девять колонок, поэтому при доезде данных вся раскладка перестраивалась. В готовом
 списке про загрузку есть только «Виляющий спиннер», и он про анимацию вращения; требования,
 чтобы заглушка совпадала по геометрии с тем, что она замещает, там нет, хотя проверяется оно
-подсчётом. Пункт добавлен в кластер «Признаки уровня ремесла» в [DESIGN.md:559](DESIGN.md:559)
+подсчётом. Пункт добавлен в кластер «Признаки уровня ремесла» в [DESIGN.md:591](DESIGN.md:591)
 с формулой проверки: число колонок и высота строки у скелетона равны числу колонок и высоте
 строки у контента. Дефект исправлен: скелетон теперь рисуется той же таблицей с теми же
 колонками из общего массива `COLUMNS`
-([DashboardScreen.js:328](frontend/src/screens/DashboardScreen.js:328)), собственная сетка
+([DashboardScreen.js:357](frontend/src/screens/DashboardScreen.js:357)), собственная сетка
 скелетона из CSS удалена.
 - Файлы агентов-ролей, в которые добавлена ссылка на DESIGN.md: ролей нет
 - Вывод `npx -y @google/design.md lint DESIGN.md`: 
@@ -164,16 +164,16 @@ npx -y -p @google/design.md designmd lint DESIGN.md
 реализация потребовала бы `border-radius: 50%`, которого в Shapes нет, а библиотечный уже
 покрашен в secondary правилом `.spinner-border` в `index.css`
 - Где в коде лежат скелетон загрузки и состояние ошибки: скелетон таблицы
-[DashboardScreen.js:328](frontend/src/screens/DashboardScreen.js:328), он рисуется той же
+[DashboardScreen.js:357](frontend/src/screens/DashboardScreen.js:357), он рисуется той же
 таблицей с теми же колонками из массива `COLUMNS`; скелетон плиток показателей
-[DashboardScreen.js:231](frontend/src/screens/DashboardScreen.js:231); сам примитив
-`.ds-skeleton` и его пульсация лежат в [index.css:888](frontend/src/index.css:888), потому что
+[DashboardScreen.js:260](frontend/src/screens/DashboardScreen.js:260); сам примитив
+`.ds-skeleton` и его пульсация лежат в [index.css:859](frontend/src/index.css:859), потому что
 заглушки рисуются и в витрине, и на дашборде, анимация отключается по
-`prefers-reduced-motion` на [строке 907](frontend/src/index.css:907), высота блока в плитке
-[DashboardScreen.css:335](frontend/src/screens/DashboardScreen.css:335).
-Состояние ошибки загрузки [DashboardScreen.js:219](frontend/src/screens/DashboardScreen.js:219),
-ошибка перехода [DashboardScreen.js:318](frontend/src/screens/DashboardScreen.js:318), стили
-[DashboardScreen.css:310](frontend/src/screens/DashboardScreen.css:310).
+`prefers-reduced-motion` на [строке 878](frontend/src/index.css:878), высота блока в плитке
+[DashboardScreen.css:347](frontend/src/screens/DashboardScreen.css:347).
+Состояние ошибки загрузки [DashboardScreen.js:239](frontend/src/screens/DashboardScreen.js:239),
+ошибка перехода [DashboardScreen.js:347](frontend/src/screens/DashboardScreen.js:347), стили
+[DashboardScreen.css:316](frontend/src/screens/DashboardScreen.css:316).
 - Интерактивные элементы дашборда и их метки ARIA:
   - блок плиток: `aria-label='Order counters'`
   - панель фильтров: `aria-labelledby='dashboard-filters-title'`
