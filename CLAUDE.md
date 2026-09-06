@@ -26,6 +26,8 @@ cd frontend && npm run build   # production build -> frontend/build
 
 Do not run `npm audit fix --force` — it upgrades `react-scripts` past the pinned `3.4.3` and breaks the webpack 4 build toolchain this code targets.
 
+Do not edit the root or `frontend/package.json` (or their lockfiles) as a side effect of other work. If a dependency change is required, commit it separately, on its own, before or after the feature/docs/rule change — never mixed into the same commit.
+
 On Node 17+, the frontend build/dev server needs `NODE_OPTIONS=--openssl-legacy-provider` set in the shell before `npm run dev`/`npm run client`, or webpack 4 (inside `react-scripts@3.4.3`) throws `error:0308010C:digital envelope routines::unsupported`. Not needed on Node 16 or in the Docker Compose setup (images pin Node 16).
 
 ### Docker Compose
