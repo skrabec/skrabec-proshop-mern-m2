@@ -34,8 +34,8 @@
   прогон — architecture, у него больше всего кэш-записи.
 - Топ-3, ушедшие в часть 2: 
 1. Any authenticated user can read any other user's order (IDOR). File: backend/controllers/orderController.js:62-74 (routed at backend/routes/orderRoutes.js:15)
-2. getOrders returns the entire orders collection with no pagination or limit. File: backend/controllers/orderController.js:131-134
-3. Password hash runs on every user save, not only when the password changes. File: backend/models/userModel.js:34-41
+2. updateOrderToPaid / маршрут PUT /api/orders/:id/pay без проверки владельца и без admin-гейта. Файл: backend/controllers/orderController.js:79-99, backend/routes/orderRoutes.js:16, клиентская сторона frontend/src/actions/orderActions.js:202-247
+3. Загрузка файлов без аутентификации и без ограничения размера. Файл: backend/routes/uploadRoutes.js:30-39
 
 ## Часть 2. Починки
 
