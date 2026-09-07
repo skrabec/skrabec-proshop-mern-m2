@@ -24,11 +24,18 @@
 
 ## Часть 1. Ревью
 
-- Находок всего: <число>, из них HIGH: <число>
-- Проверено по коду: <число>, не подтвердилось: <число>
-- Пересечение ролей, которое считаю самым интересным: <одна строка>
-- Оценка расхода на прогон: <токены или запросы, порядок величины>
-- Топ-3, ушедшие в часть 2: <три строки с адресами>
+- Находок всего: 27, из них HIGH: 7
+- Проверено по коду: 27, все подтвердились
+- Пересечение ролей, которое считаю самым интересным: performance и security. Находка №9 в security Medium и №3 в performance High
+- Оценка расхода на прогон (по токенам из транскриптов сессий, тариф Sonnet 5):
+  Security ~7 мин, 2.84M токенов, $1.44; Performance ~16 мин, 4.59M токенов, $2.68;
+  Architecture ~27 мин, 4.51M токенов, $3.33. Итого три прогона: ~50 мин, 11.9M токенов, ≈$7.46.
+  Основной расход — не вывод, а чтение кода через prompt cache (write/read), самый дорогой
+  прогон — architecture, у него больше всего кэш-записи.
+- Топ-3, ушедшие в часть 2: 
+1. Any authenticated user can read any other user's order (IDOR). File: backend/controllers/orderController.js:62-74 (routed at backend/routes/orderRoutes.js:15)
+2. getOrders returns the entire orders collection with no pagination or limit. File: backend/controllers/orderController.js:131-134
+3. Password hash runs on every user save, not only when the password changes. File: backend/models/userModel.js:34-41
 
 ## Часть 2. Починки
 
