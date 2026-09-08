@@ -39,9 +39,34 @@
 
 ## Часть 2. Починки
 
-По каждой из трёх: <адрес> → <что сделали> → <какой тест упал и почему это правильно>.
-Ссылки на документы: m5/fixes/fix-1.md, fix-2.md, fix-3.md.
-Коммиты: <хеши или ссылки>.
+1. `backend/controllers/orderController.js:62-74` (`getOrderById`, IDOR) → добавлена проверка
+   `order.user._id.toString() === req.user._id.toString()` (или admin) перед отдачей заказа,
+   иначе 401 → упал `CURRENT (WRONG) BEHAVIOUR: a different authenticated, non-admin user could
+   read a different user's order`, переписан в `FIXED: a different authenticated, non-admin user
+   is rejected with 401`. Это правильно, до починки чужой заказ (адрес доставки, состав, статус
+   оплаты) читал любой залогиненный клиент, знающий или подобравший ObjectId.
+   Документ: `m5/fixes/fix-1.md`. Коммит: `127e2fb`.
+
+2. `backend/controllers/orderController.js:79-99` (`updateOrderToPaid`, без проверки владельца и
+   без admin-гейта) → та же проверка владения перед пометкой заказа оплаченным, иначе 401 → упал
+   `CURRENT (WRONG) BEHAVIOUR: a non-owner, non-admin user can mark someone else's order paid`,
+   переписан в `FIXED: a non-owner, non-admin user is rejected with 401 and the order is left
+   untouched`. Это правильно, до починки любой авторизованный пользователь мог присвоить себе
+   чужой заказ, подставив свои платёжные данные в `req.body`.
+   Документ: `m5/fixes/fix-2.md`. Коммит: `4d637a4`.
+
+3. `backend/routes/uploadRoutes.js:30-39` (загрузка файлов без аутентификации и без ограничения
+   размера) → добавлены `protect, admin` на маршрут и `limits: { fileSize: 5 * 1024 * 1024 }` в
+   конфигурацию multer → упали два целевых теста, `CURRENT (WRONG) BEHAVIOUR: an anonymous,
+   unauthenticated request is accepted and the file is written to disk` (переписан в `FIXED: an
+   anonymous, unauthenticated request is rejected with 401 and no file is written`) и `boundary: a
+   6MB file is accepted in full because no upload size limit is configured` (переписан в `FIXED: a
+   6MB file from an authenticated admin is rejected because it exceeds the 5MB upload limit`). Это
+   правильно, до починки любой анонимный клиент мог писать на диск сервера файлы произвольного
+   размера, DoS через исчерпание диска. Тем же изменением задело ещё два, не целевых, теста (оба
+   лишились доступа к проверяемой логике из-за нового 401 до multer), их переписал на
+   аутентифицированный запрос, не меняя саму проверяемую логику, разбор в `m5/fixes/fix-3.md`.
+   Документ: `m5/fixes/fix-3.md`. Коммит: `f1c0b9f`.
 
 ## Часть 3. Документация
 
