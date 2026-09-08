@@ -5,11 +5,11 @@ import Order from '../models/orderModel.js'
 import { updateOrderToPaid } from '../controllers/orderController.js'
 
 // Characterization tests for PUT /api/orders/:id/pay
-// (backend/controllers/orderController.js:79-99, routed at backend/routes/orderRoutes.js:16
-// with only `protect`, no `admin` and no ownership check).
-// They lock in the CURRENT behaviour of the handler, including the behaviour that is wrong.
-// No production code is touched: Order.findById and order.save are stubbed, so no MongoDB
-// connection is needed.
+// (backend/controllers/orderController.js:79-103, routed at backend/routes/orderRoutes.js:16
+// with `protect` only, no `admin`). Ownership is now checked in the handler itself
+// (order.user vs req.user._id, admin bypass) — see m5/fixes/fix-2.md.
+// No production code is touched here: Order.findById and order.save are stubbed, so no
+// MongoDB connection is needed.
 
 const OWNER_ID = '5f9a1b2c3d4e5f6a7b8c9d01'
 const OTHER_USER_ID = '5f9a1b2c3d4e5f6a7b8c9d02'
@@ -112,13 +112,11 @@ test('happy path: an authenticated caller marks an order paid with a well-formed
 })
 
 // ---------------------------------------------------------------------------
-// THIS IS THE TEST FOR THE BEHAVIOUR I AM ABOUT TO CHANGE (missing authorization).
-// It asserts today's behaviour, not the desired one: the handler never reads req.user
-// and the route only applies `protect` (no `admin`, no ownership check), so ANY
-// authenticated user can mark ANY OTHER user's order as paid. After the fix this test
-// must fail and be rewritten to expect 401/403 for a non-owner, non-admin caller.
+// FIXED: see m5/fixes/fix-2.md. The handler now rejects a non-owner, non-admin
+// caller with 401 before touching the order, instead of trusting req.body at
+// face value. This test used to assert the opposite (wrong) behaviour.
 // ---------------------------------------------------------------------------
-test('CURRENT (WRONG) BEHAVIOUR: a non-owner, non-admin user can mark someone else\'s order paid', async (t) => {
+test('FIXED: a non-owner, non-admin user is rejected with 401 and the order is left untouched', async (t) => {
   t.mock.method(Date, 'now', () => FIXED_NOW)
   const order = unpaidOrder() // order.user === OWNER_ID
   stubFindById(t, () => Promise.resolve(order))
@@ -138,15 +136,40 @@ test('CURRENT (WRONG) BEHAVIOUR: a non-owner, non-admin user can mark someone el
 
   const { nextError, nextCalls } = await run(req, res)
 
+  assert.equal(nextCalls, 1)
+  assert.ok(nextError instanceof Error)
+  assert.equal(nextError.message, 'Not authorized to update this order')
+  assert.equal(res.statusCode, 401)
+  assert.equal(res.jsonCalls, 0)
+  assert.equal(saveCalls.count, 0)
+  assert.equal(order.isPaid, false) // never mutated
+})
+
+test('FIXED: an admin can still mark a different user\'s order paid', async (t) => {
+  t.mock.method(Date, 'now', () => FIXED_NOW)
+  const order = unpaidOrder() // order.user === OWNER_ID
+  stubFindById(t, () => Promise.resolve(order))
+  const saveCalls = withSave(t, order, (o) => Promise.resolve(o))
+
+  const req = {
+    params: { id: ORDER_ID },
+    user: { _id: OTHER_USER_ID, isAdmin: true },
+    body: {
+      id: 'PAYID-ADMIN',
+      status: 'COMPLETED',
+      update_time: '2026-09-07T12:00:00Z',
+      payer: { email_address: 'admin@example.com' },
+    },
+  }
+  const res = createRes()
+
+  const { nextError, nextCalls } = await run(req, res)
+
   assert.equal(nextCalls, 0)
   assert.equal(nextError, null)
   assert.equal(res.statusCode, 200)
   assert.equal(saveCalls.count, 1)
-  // The stranger's request is trusted at face value: the order the owner never paid for
-  // is now flagged paid, stamped with the attacker's own PayPal payer email.
   assert.equal(res.body.isPaid, true)
-  assert.equal(res.body.paymentResult.email_address, 'attacker@example.com')
-  assert.equal(order.user, OWNER_ID) // ownership never checked against req.user
 })
 
 test('edge case: missing order produces 404 "Order not found" and never calls save', async (t) => {
