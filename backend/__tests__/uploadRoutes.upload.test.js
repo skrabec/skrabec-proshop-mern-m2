@@ -3,9 +3,11 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import express from 'express'
+import jwt from 'jsonwebtoken'
 
 import uploadRoutes from '../routes/uploadRoutes.js'
 import { notFound, errorHandler } from '../middleware/errorMiddleware.js'
+import User from '../models/userModel.js'
 
 // Characterization tests for POST /api/upload
 // (backend/routes/uploadRoutes.js:30-39, mounted at backend/server.js:29).
@@ -16,6 +18,26 @@ import { notFound, errorHandler } from '../middleware/errorMiddleware.js'
 // suite causes to be written under `uploads/` are deleted again in each test's cleanup.
 
 const UPLOADS_DIR = path.resolve('uploads')
+
+// The route now requires an authenticated admin (see m5/synthesis.md finding #3).
+// `protect` verifies a real JWT, so we sign one with a fixed test secret rather than
+// depending on `.env`; `User.findById(...).select(...)` is stubbed so no MongoDB
+// connection is needed, matching the no-DB approach used for `Order` elsewhere in
+// backend/__tests__.
+const JWT_SECRET = 'uploadRoutes-test-secret'
+const ADMIN_ID = '5f9a1b2c3d4e5f6a7b8c9d99'
+
+const stubAdminUser = (t) => {
+  process.env.JWT_SECRET = JWT_SECRET
+  t.mock.method(User, 'findById', () => ({
+    select: () => Promise.resolve({ _id: ADMIN_ID, isAdmin: true }),
+  }))
+}
+
+const adminAuthHeader = () => {
+  const token = jwt.sign({ id: ADMIN_ID }, JWT_SECRET, { expiresIn: '30d' })
+  return `Bearer ${token}`
+}
 
 const buildApp = () => {
   const app = express()
@@ -41,16 +63,15 @@ const cleanupUploaded = (relativePath) => {
 }
 
 // ---------------------------------------------------------------------------
-// THIS IS THE TEST FOR THE BEHAVIOUR I AM ABOUT TO CHANGE (missing authentication).
-// It asserts today's behaviour, not the desired one: a request with no Authorization
-// header at all, and no `protect`/`admin` middleware on the route, still writes the
-// file to disk and returns 200. After the fix this test must fail and be rewritten to
-// expect 401 for an unauthenticated caller.
+// FIXED: see m5/synthesis.md finding #3 / m5/fixes/fix-3.md. The route now sits
+// behind `protect, admin`, so an anonymous caller is rejected with 401 before
+// multer ever runs, and no file reaches disk. This test used to assert the
+// opposite (wrong) behaviour: a 200 with the file written.
 // ---------------------------------------------------------------------------
-test('CURRENT (WRONG) BEHAVIOUR: an anonymous, unauthenticated request is accepted and the file is written to disk', async () => {
+test('FIXED: an anonymous, unauthenticated request is rejected with 401 and no file is written', async () => {
   const app = buildApp()
   const server = await listen(app)
-  let savedPath
+  const before = fs.readdirSync(UPLOADS_DIR)
   try {
     const port = server.address().port
     const form = new FormData()
@@ -65,31 +86,27 @@ test('CURRENT (WRONG) BEHAVIOUR: an anonymous, unauthenticated request is accept
       method: 'POST',
       body: form,
     })
-    const text = await res.text()
-    savedPath = text
+    const body = await res.json()
 
-    assert.equal(res.status, 200)
-    assert.match(text, /^\/uploads[\\/]image-\d+\.png$/)
-    const writtenFile = path.join(UPLOADS_DIR, path.basename(text))
-    assert.equal(fs.existsSync(writtenFile), true)
-    assert.equal(fs.statSync(writtenFile).size, 4)
+    assert.equal(res.status, 401)
+    assert.equal(body.message, 'Not authorized, no token')
+    assert.deepEqual(fs.readdirSync(UPLOADS_DIR), before)
   } finally {
-    cleanupUploaded(savedPath)
     await close(server)
   }
 })
 
 // ---------------------------------------------------------------------------
-// THIS IS ALSO A TEST FOR THE BEHAVIOUR I AM ABOUT TO CHANGE (missing size limit).
-// It asserts today's behaviour, not the desired one: multer is configured with no
-// `limits.fileSize`, so a multi-megabyte body is accepted in full. After the fix
-// (adding a fileSize limit) this test must fail and be rewritten to expect a 413/500
-// rejection for a payload over the new limit.
+// FIXED: see m5/synthesis.md finding #3 / m5/fixes/fix-3.md. multer now has
+// `limits.fileSize` (5MB), so a 6MB body from an authenticated admin is rejected
+// instead of written in full. This test used to assert the opposite (wrong)
+// behaviour: a 200 with the whole 6MB file on disk.
 // ---------------------------------------------------------------------------
-test('boundary: a 6MB file is accepted in full because no upload size limit is configured', async () => {
+test('FIXED: a 6MB file from an authenticated admin is rejected because it exceeds the 5MB upload limit', async (t) => {
+  stubAdminUser(t)
   const app = buildApp()
   const server = await listen(app)
-  let savedPath
+  const before = fs.readdirSync(UPLOADS_DIR)
   try {
     const port = server.address().port
     const sixMb = 6 * 1024 * 1024
@@ -99,22 +116,24 @@ test('boundary: a 6MB file is accepted in full because no upload size limit is c
 
     const res = await fetch(`http://127.0.0.1:${port}/api/upload`, {
       method: 'POST',
+      headers: { Authorization: adminAuthHeader() },
       body: form,
     })
-    const text = await res.text()
-    savedPath = text
+    const body = await res.json()
 
-    assert.equal(res.status, 200)
-    assert.match(text, /^\/uploads[\\/]image-\d+\.png$/)
-    const writtenFile = path.join(UPLOADS_DIR, path.basename(text))
-    assert.equal(fs.statSync(writtenFile).size, sixMb)
+    assert.equal(res.status, 500)
+    assert.equal(body.message, 'File too large')
+    assert.deepEqual(fs.readdirSync(UPLOADS_DIR), before)
   } finally {
-    cleanupUploaded(savedPath)
     await close(server)
   }
 })
 
-test('edge case: a request with no `image` field at all crashes with an unhandled TypeError, mapped to 500', async () => {
+// Not one of the topN findings on its own; touched here only because `protect`/`admin`
+// now sit in front of multer, so reaching this behaviour at all requires an authenticated
+// admin caller (previously any anonymous request got this far).
+test('edge case: a request with no `image` field at all crashes with an unhandled TypeError, mapped to 500', async (t) => {
+  stubAdminUser(t)
   const app = buildApp()
   const server = await listen(app)
   try {
@@ -124,6 +143,7 @@ test('edge case: a request with no `image` field at all crashes with an unhandle
 
     const res = await fetch(`http://127.0.0.1:${port}/api/upload`, {
       method: 'POST',
+      headers: { Authorization: adminAuthHeader() },
       body: form,
     })
     const body = await res.json()
@@ -140,7 +160,11 @@ test('edge case: a request with no `image` field at all crashes with an unhandle
   }
 })
 
-test('error path: a non-image file is rejected by the file filter, but the string error swallows the message and yields an empty {} body', async () => {
+// Not one of the topN findings on its own; touched here only because `protect`/`admin`
+// now sit in front of multer, so reaching this behaviour at all requires an authenticated
+// admin caller (previously any anonymous request got this far).
+test('error path: a non-image file is rejected by the file filter, but the string error swallows the message and yields an empty {} body', async (t) => {
+  stubAdminUser(t)
   const app = buildApp()
   const server = await listen(app)
   try {
@@ -154,6 +178,7 @@ test('error path: a non-image file is rejected by the file filter, but the strin
 
     const res = await fetch(`http://127.0.0.1:${port}/api/upload`, {
       method: 'POST',
+      headers: { Authorization: adminAuthHeader() },
       body: form,
     })
     const text = await res.text()
