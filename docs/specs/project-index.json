@@ -72,7 +72,11 @@
     "review-agent.md": "гайд по настройке ревью-агентов (security/architecture/performance-mate)",
     "claude-md-best-practices.md": "гайд по best practices для файлов правил вида CLAUDE.md",
     "render-claude-log.py": "рендер JSONL-транскрипта сессии Claude Code в markdown",
-    "sanitize-log.py": "санитайзер логов от персональных данных перед публикацией"
+    "sanitize-log.py": "санитайзер логов от персональных данных перед публикацией",
+    ".dockerignore": "",
+    ".gitignore": "",
+    "package-lock.json": "",
+    "update-project-index.js": ""
   },
   "hard_rules": [
     "Всегда читай project-index.json первым, до любых других файлов",
@@ -96,6 +100,17 @@
     { "question": "сидинг тестовых данных после смены схемы", "look_in": ".cursor/rules/project.mdc, backend/data и backend/seeder.js" }
   ],
   "tree": {
+    ".claude": {
+      "agents": {}
+    },
+    ".cursor": {
+      "rules": {}
+    },
+    ".specstory": {
+      "cli": {},
+      "history": {}
+    },
+    "ai-logs": {},
     "backend": {
       "__tests__": {},
       "config": {},
@@ -105,6 +120,10 @@
       "models": {},
       "routes": {},
       "utils": {}
+    },
+    "docs": {
+      "adr": {},
+      "specs": {}
     },
     "frontend": {
       "public": {
@@ -119,29 +138,15 @@
         "utils": {}
       }
     },
-    "mcp": {
-      "data": {}
-    },
-    "docs": {
-      "adr": {},
-      "specs": {}
-    },
     "m5": {
       "fixes": {},
       "review": {}
     },
-    ".claude": {
-      "agents": {}
+    "mcp": {
+      "data": {}
     },
-    ".cursor": {
-      "rules": {}
-    },
-    ".specstory": {
-      "cli": {},
-      "history": {}
-    },
-    "ai-logs": {},
     "screenshots": {},
+    "test-hook-folder": {},
     "uploads": {}
   },
   "last_updated": "2026-09-09"
