@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ProShop: an e-commerce store from the Brad Traversy MERN course. Node/Express/Mongoose API + Create React App frontend using **classic Redux** (`createStore` + `redux-thunk`), not Redux Toolkit. This is the original-stack repo; a Redux Toolkit rewrite of the same course app exists upstream as `bradtraversy/proshop-v2` but is not this codebase.
 
-There are no test files in this repository. `npm test` in `frontend/` only starts the CRA test runner with nothing to run.
+`backend/__tests__/` holds characterization tests for security fixes on this branch, written against Node's built-in `node:test` runner (no Jest/Mocha dependency — run with `node --test backend/__tests__`). They stub Mongoose calls, so no MongoDB connection is needed. Frontend has no test files; `npm test` in `frontend/` only starts the CRA test runner with nothing to run.
 
 ## Commands
 
@@ -22,6 +22,7 @@ npm run client                 # UI only (still needs API on :5000)
 npm run data:import            # wipe + seed users/products/orders from backend/data/
 npm run data:destroy           # wipe users/products/orders
 cd frontend && npm run build   # production build -> frontend/build
+node --test backend/__tests__  # run backend tests (Node's built-in test runner)
 ```
 
 Do not run `npm audit fix --force` — it upgrades `react-scripts` past the pinned `3.4.3` and breaks the webpack 4 build toolchain this code targets.
