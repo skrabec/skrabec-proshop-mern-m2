@@ -36,49 +36,49 @@
 
 ## Шаг 2. Спецификация модуля 1 (orders) обратной разработкой
 
-- [ ] **Читаю:** `backend/controllers/orderController.js`, `backend/routes/orderRoutes.js`,
+- [x] **Читаю:** `backend/controllers/orderController.js`, `backend/routes/orderRoutes.js`,
   `backend/models/orderModel.js`, `backend/middleware/authMiddleware.js`,
   `backend/__tests__/orderController.getOrderById.test.js`,
   `backend/__tests__/orderController.updateOrderToPaid.test.js`,
   `frontend/src/actions/orderActions.js`, `m5/fixes/fix-1.md` и `fix-2.md`, релевантный кусок
   `m3-report.md` про статус заказа как производную `isPaid`/`isDelivered`.
-- [ ] **Создаю:** `docs/specs/orders.md` (путь предварительный, см. «Открытые вопросы») — для
+- [x] **Создаю:** `docs/specs/orders.md` (путь предварительный, см. «Открытые вопросы») — для
   каждого хендлера: маршрут, цепочка middleware, кто имеет доступ (включая проверку владения,
   которая не middleware, а код внутри хендлера — README её не показывает), форма тела запроса,
   форма ответа, коды ошибок и условие. Отдельным блоком — бизнес-правила: проверка остатка на
   складе при создании заказа, статус как производная пары флагов, отсутствие серверной проверки
   капчи PayPal на `updateOrderToPaid` (открытая находка, ссылка на m5-report.md), отсутствие
-  пагинации у `getOrders` (открытая находка #5, ещё не почищена).
-- [ ] **Чем проверяю:** построчно сверяю каждое поле спецификации с кодом контроллера и схемой
+  пагинации у `getOrders` (открытая находка #5, ещё не почищена). - спецификая создана в docs/specs/orderController-spec.md
+- [x] **Чем проверяю:** построчно сверяю каждое поле спецификации с кодом контроллера и схемой
   `orderModel.js`; прогоняю `node --test backend/__tests__/orderController.getOrderById.test.js backend/__tests__/orderController.updateOrderToPaid.test.js` и сверяю с описанным поведением.
-- [ ] **Что получаю:** файл, отвечающий «что делает этот код» без чтения самого кода, с явной
+- [x] **Что получаю:** файл, отвечающий «что делает этот код» без чтения самого кода, с явной
   пометкой, где поведение уже починено, а где всё ещё открытая проблема из m5-report.md.
 
 
 
 ## Шаг 3. Спецификация модуля 2 (products)
 
-- [ ] **Читаю:** `backend/controllers/productController.js`, `backend/routes/productRoutes.js`,
+- [x] **Читаю:** `backend/controllers/productController.js`, `backend/routes/productRoutes.js`,
   `backend/models/productModel.js`, `frontend/src/actions/productActions.js`, порядок
   регистрации `/top` перед `/:id` в роутере (уже сверил — правило CLAUDE.md соблюдено).
-- [ ] **Создаю:** `docs/specs/products.md` — CRUD, форма query-параметров пагинации/поиска
+- [x] **Создаю:** `docs/specs/products.md` — CRUD, форма query-параметров пагинации/поиска
   (`keyword`, `pageNumber`, `pageSize` захардкожен в 10), формула рейтинга (`sum(rating) / count` после каждого отзыва), правило «одна оценка на пользователя», паттерн «`POST`
   создаёт плейсхолдер, реальные поля выставляет последующий `PUT`» (сошлюсь на CLAUDE.md, не
   продублирую), `getTopProducts` — сортировка по `rating` убыв., лимит 3, без tie-breaker
-  (зафиксировать как известное ограничение, не баг).
-- [ ] **Чем проверяю:** построчная сверка с кодом и моделью. Тестов на этот модуль сейчас нет —
+  (зафиксировать как известное ограничение, не баг). - спецификая создана в docs/specs/productController-spec.md
+- [x] **Чем проверяю:** построчная сверка с кодом и моделью. Тестов на этот модуль сейчас нет —
   отмечаю как факт, не выдумываю покрытие.
-- [ ] **Что получаю:** второй файл спецификации тем же форматом, что и `orders.md`.
+- [x] **Что получаю:** второй файл спецификации тем же форматом, что и `orders.md`.
 
 
 
 ## Шаг 4. Сборка `project-index.json`
 
-- [ ] **Читаю:** оба файла спецификаций, `m5/docs-audit.md`, `CLAUDE.md` целиком (для
+- [x] **Читаю:** оба файла спецификаций, `m5/docs-audit.md`, `CLAUDE.md` целиком (для
   `hard_rules`: не вызывать `doc.remove()`, `/top` и `/myorders` до `/:id`, не использовать
   `try/catch` внутри `asyncHandler`-контроллеров), `README.md` (таблица маршрутов — для routing
   записей остальных модулей, если индексируем всю поверхность API).
-- [ ] **Создаю:** `project-index.json`, черновая схема:
+- [x] **Создаю:** `project-index.json`, черновая схема:
   ```json
   {
     "version": "1.0.0",
@@ -96,10 +96,10 @@
   ```
   Точный состав полей уточню перед сборкой, структура «модули со ссылкой на спеку» +
   «hard_rules со ссылкой на источник» + «плоский список маршрутов» фиксирована.
-- [ ] **Чем проверяю:** `node -e "JSON.parse(require('fs').readFileSync('project-index.json'))"`
+- [x] **Чем проверяю:** `node -e "JSON.parse(require('fs').readFileSync('project-index.json'))"`
   на валидность; счётчик `routes` сверяю с числом `router.route/get/post/put/delete(...)` в
   реальных файлах роутов (уже пересчитал руками: 5 маршрутов у orders, 6 у products).
-- [ ] **Что получаю:** машиночитаемый индекс, на который ссылаются `CLAUDE.md` (шаг 6) и скрипт
+- [x] **Что получаю:** машиночитаемый индекс, на который ссылаются `CLAUDE.md` (шаг 6) и скрипт
   (шаг 5).
 
 
