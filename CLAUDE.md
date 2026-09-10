@@ -81,6 +81,22 @@ Backend is Node ESM (`"type": "module"`): local imports **must** include the `.j
 
 Full C4 container diagram: `docs/architecture.md`. Data-model/auth/error-handling decisions: `docs/adr/`. Note both docs and the README's tech-stack table lag behind actual dependency versions in places (e.g. still describe React 16 / Mongoose 5 / `react-paypal-button-v2` in spots) — trust the two `package.json` files and code over prose when they disagree.
 
+## Machine-readable index
+
+`docs/specs/project-index.json` is the annotated map of this repo — read it first, before any other file. It lists every top-level module with its role, `hard_rules` (things not to do, each pointing back to its source file), a `routing` table (which question maps to which file), generated `root_files`/`system_folders` descriptions, and a directory `tree`.
+
+Regenerate the structural parts (`system_folders`, `root_files`, `tree`, `last_updated`) after adding, removing, or renaming a top-level directory or root file:
+
+```bash
+node update-project-index.js
+```
+
+The script never touches `name`, `description`, `hard_rules`, `routing`, or `modules[].role` — those are edited by hand when a rule or routing answer actually changes.
+
+## Module specs
+
+`docs/specs/orderController-spec.md` and `docs/specs/productController-spec.md` document, per handler, the route, middleware chain, access rules (including ownership checks that live in the handler body, not middleware), request/response shape, error codes, and known open issues from `m5-report.md`. When `orderController.js`/`orderRoutes.js` or `productController.js`/`productRoutes.js` change behavior, update the matching spec in the same commit as the code — the same rule DESIGN.md uses to keep its version and token values from drifting apart.
+
 ### Backend conventions
 
 - Wrap async controllers in `express-async-handler`. On failure: `res.status(...)` then `throw new Error(...)`; don't add `try/catch` inside these controllers, or the error middleware never sees it and the response silently stays 200 / drops the message. `db.js`, `seeder.js`, and `protect` intentionally catch on their own.
@@ -123,4 +139,4 @@ Full C4 container diagram: `docs/architecture.md`. Data-model/auth/error-handlin
 Update the matching array in `backend/data/users.js` or `backend/data/products.js` and run `npm run data:destroy && npm run data:import` — otherwise local dev/seeded data won't reflect the new model and things silently break.
 
 @DESIGN.md
-При любой работе над интерфейсом, дизайном или вёрсткой по макету сначала прочитай ./DESIGN.md и следуй ему. Новых токенов, цветов, шрифтов и значений отступов не заводи: если нужного значения в файле нет, скажи об этом и предложи добавить его в DESIGN.md, а не подставляй своё.
+For any work on the interface, design, or markup against a mockup, first read ./DESIGN.md and follow it. Do not introduce new tokens, colors, fonts, or spacing values: if the file lacks the value you need, say so and propose adding it to DESIGN.md instead of substituting your own.
