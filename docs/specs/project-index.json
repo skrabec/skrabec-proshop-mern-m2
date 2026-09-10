@@ -69,8 +69,6 @@
     "m3-process.md": "процесс работы над третьим модулем курса",
     "m4-report.md": "отчёт четвёртого модуля курса",
     "m5-report.md": "отчёт пятого модуля курса",
-    "review-agent.md": "гайд по настройке ревью-агентов (security/architecture/performance-mate)",
-    "claude-md-best-practices.md": "гайд по best practices для файлов правил вида CLAUDE.md",
     "render-claude-log.py": "рендер JSONL-транскрипта сессии Claude Code в markdown",
     "sanitize-log.py": "санитайзер логов от персональных данных перед публикацией",
     ".dockerignore": "",
@@ -125,6 +123,13 @@
       "adr": {},
       "specs": {}
     },
+    "docs-archived-2026-09-10": {
+      ".specstory": {
+        "history": {}
+      },
+      "ai-logs": {},
+      "frontend": {}
+    },
     "frontend": {
       "public": {
         "images": {}
@@ -148,5 +153,5 @@
     "screenshots": {},
     "uploads": {}
   },
-  "last_updated": "2026-09-09"
+  "last_updated": "2026-09-10"
 }
