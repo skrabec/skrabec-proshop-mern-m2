@@ -104,7 +104,7 @@ The script never touches `name`, `description`, `hard_rules`, `routing`, or `mod
 - Register `/top` and `/myorders` routes **before** `/:id` in the router files, or Express matches them as an `:id` param.
 - Mongoose 8: delete a loaded document with `doc.deleteOne()`, not `doc.remove()` (removed in v7). Schemas use `timestamps: true`.
 - `POST /api/products` creates a placeholder (`Sample name`, price `0`); real fields are set by a later `PUT`.
-- Uploads: `upload.single('image')` in `backend/routes/uploadRoutes.js`, jpg/jpeg/png only (extension + MIME checked), written to `uploads/`, served at `/uploads`. This route has no auth middleware even though only admin screens call it.
+- Uploads: `upload.single('image')` in `backend/routes/uploadRoutes.js`, jpg/jpeg/png only (extension + MIME checked), written to `uploads/`, served at `/uploads`. Route is gated by `protect, admin`.
 
 
 
