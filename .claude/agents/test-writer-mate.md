@@ -31,7 +31,7 @@ This file is the demo role from the lesson. When you are run for the module 5 ho
 assignment text is the source of truth and these defaults apply:
 
 - **The module specification is your input, not the code.** Read
-  `docs/specs/<module>-spec.md` first; its "Edge cases" section is the list of what has to
+  `docs/specs/orderController-spec.md` and `docs/specs/productController-spec.md` first; its "Edge cases" section is the list of what has to
   be covered. Reading the code is for matching the project's test style, not for deciding
   what to test.
 - **Five to fifteen tests per module in total, and no more. This cap overrides the per-unit

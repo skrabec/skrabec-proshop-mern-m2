@@ -14,7 +14,7 @@
 - Где лежит документация: docs/ и README
 - Где лежат ADR: docs/adr/
 - Два модуля, которые пойдут в части 3 и 4: - backend/controllers/orderController.js + routes/orderRoutes.js, - backend/controllers/productController.js — CRUD товаров, пагинация/поиск, рейтинг из отзывов, топ-3 товара
-- Что вне области проверки: <каталог тестов, сборка, статика, зависимости, сгенерированный код>
+- Что вне области проверки: сборка, статика, зависимости, сгенерированный код
 
 
 
@@ -94,20 +94,89 @@ Architecture ~27 мин, 4.51M токенов, $3.33. Итого три прог
 
 ## Часть 4. Тесты
 
-- Файл роли автора тестов: <путь>
-- Модули и пути к тестам: <два пути>
-- Тестов написано: <число на модуль>
-- Вывод прогона: <вставьте вывод команды>
-- Расхождения теста и кода, оставленные как находки: <список или «нет»>
-- Мутационный прогон, если делали: было <число>, стало <число>, что оказалось
-непроверенным: <абзац>
+- Файл роли автора тестов: .claude\agents\test-writer-mate.md
+- Модули и пути к тестам: backend\controllers, backend\__tests__
+- Тестов написано: 31
+- Вывод прогона: 
+```
+PS C:\Users\skrab\Documents\Project\skrabec-proshop-mern-m2> node --test "backend/__tests__/**/*.test.js"
+✔ happy path: order is created with the submitted totals, and user comes from the token, not the body (7.0063ms)
+✔ edge case: an empty orderItems array is rejected with 400 before any database access (0.2736ms)
+✔ edge case: a missing orderItems field defaults to an empty array and still passes schema validation (1.8468ms)
+✔ edge case: insufficient stock for one item rejects the whole order and names the product (0.2104ms)
+✔ boundary: countInStock exactly equal to the requested qty still lets the order through (0.9065ms)
+✔ edge case: an order item referencing a product id absent from the catalog skips the stock check (0.5905ms)
+✔ error path: a rejected order.save() is passed to next() instead of crashing the handler (0.6076ms)
+✔ happy path: the owner requests their own order and gets it back (1.5886ms)
+✔ FIXED: a different authenticated, non-admin user is rejected with 401 (0.2819ms)
+✔ FIXED: an admin can still read a different user's order (0.1736ms)
+✔ FIXED: a missing req.user throws a TypeError instead of being ignored (0.4655ms)
+✔ edge case: missing record produces 404 "Order not found" (0.3084ms)
+✔ edge case: an empty :id segment is still forwarded to findById verbatim (0.3323ms)
+✔ error path: a database failure is passed to next() with res left at 200 (0.3219ms)
+✔ getMyOrders: a user with no orders gets a 200 with an empty array, not a 404 (2.9062ms)
+✔ getMyOrders: the query is scoped to the requesting user's own orders only (0.2121ms)
+✔ getOrders: returns every order in the collection with the owning user populated (0.312ms)
+✔ getOrders: an order whose user was deleted keeps user null instead of being dropped from the list (0.1789ms)
+✔ edge case: an order that was never marked paid is still delivered without error, since the handler checks no state machine (1.5952ms)
+✔ edge case: missing order produces 404 "Order not found" and never calls save (0.2768ms)
+✔ happy path: an authenticated caller marks an order paid with a well-formed PayPal payload (2.5514ms)
+✔ FIXED: a non-owner, non-admin user is rejected with 401 and the order is left untouched (0.4278ms)
+✔ FIXED: an admin can still mark a different user's order paid (0.3746ms)
+✔ edge case: missing order produces 404 "Order not found" and never calls save (0.3007ms)
+✔ edge case: a body without `payer` throws a TypeError before save is ever called (0.4722ms)
+✔ error path: order.save() rejecting is passed to next() with res left at 200 (0.2591ms)
+✔ routing: GET /myorders is registered before the generic GET /:id route (0.7819ms)
+✔ FIXED: an anonymous, unauthenticated request is rejected with 401 and no file is written (70.4802ms)
+✔ FIXED: a 6MB file from an authenticated admin is rejected because it exceeds the 5MB upload limit (46.652ms)
+✔ edge case: a request with no `image` field at all crashes with an unhandled TypeError, mapped to 500 (11.0564ms)
+✔ error path: a non-image file is rejected by the file filter, but the string error swallows the message and yields an empty {} body (11.3797ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 703.4456
+```
+- Расхождения теста и кода, оставленные как находки: нет
+- Мутационный прогон, если делали: не делал
 
 
 
 ## Где агент ушёл не туда
 
-**Ревью.** Что делали: <...> Что отправили: <промпт дословно> Где ушло не туда: <...>
+**Ревью.** все получилось с первого раза, агента не надо было поправлять
 
-**Документация.** Что делали: <...> Что отправили: <промпт дословно> Где ушло не туда: <...>
+**Документация.** Что делали: писал project-index.js 
 
-**Тесты.** Что делали: <...> Что отправили: <промпт дословно> Где ушло не туда: <...>
+Что отправили: ```Напиши скрипт, который обновляет project-index.json. Язык бери тот, что уже есть
+в проекте.
+
+Что скрипт делает: читает существующий project-index.json, пересобирает поля
+system_folders, root_files, tree и last_updated по фактическому состоянию
+репозитория, а поля hard_rules, routing, name и description оставляет ровно такими,
+какими они были.
+
+Со списком модулей отдельное правило: новый каталог добавляется записью с пустым
+описанием, исчезнувший удаляется, а уже заполненное описание не переписывается
+никогда.
+
+Что скрипт НЕ делает: не пишет файл заново с нуля, не трогает ручные поля,
+не падает, если в репозитории ничего не изменилось.
+
+Печатает одну строку о том, что обновилось.
+
+Список каталогов, которые надо игнорировать при обходе: зависимости, сборка,
+виртуальное окружение, кэши.
+
+Верни скрипт и команду запуска. ``` 
+
+Где ушло не туда: начал писать скрипт на пайтоне 
+
+```
+Now I'll write the script. Given the project already has standalone repo-maintenance utilities in Python at root (render-claude-log.py, sanitize-log.py), that's the established language for this kind of tooling script (as opposed to the Node.js app runtime).
+```
+
+**Тесты.** все получилось с первого раза, агента не надо было поправлять
