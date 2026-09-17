@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test -f \"C:/Users/skrab/Documents/Project/skrabec-proshop-mern-m2/docs/specs/project-index.json\" && echo 'Read project-index.json first: it is the annotated map of this repo (modules, hard_rules, routing).'"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/Users/skrab/Documents/Project/skrabec-proshop-mern-m2/update-project-index.js\"",
+            "statusMessage": "sync project-index.json",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}
