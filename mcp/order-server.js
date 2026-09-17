@@ -12,6 +12,10 @@
  * потому что orderLogic.js и так читает и пишет data/orders.json на каждый вызов и
  * общего состояния между запросами не держит; это же исключает гонки между параллельными
  * запросами за один и тот же transport.
+ *
+ * На том же Express-приложении дополнительно подняты плоские REST-эндпоинты, по одному
+ * на инструмент (GET/POST /orders/...) — под ноду n8n-nodes-base.httpRequestTool, которая
+ * не говорит по MCP. Оба слоя вызывают один и тот же ./orderLogic.js.
  */
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
@@ -232,6 +236,60 @@ app.delete('/mcp', (req, res) => {
       id: null,
     })
   )
+})
+
+/**
+ * Плоские REST-эндпоинты поверх той же orderLogic.js — по одному на инструмент.
+ *
+ * n8n-nodes-base.httpRequestTool — единственная нода HTTP Request, которая подключается к
+ * AI Agent связью ai_tool (обычная n8n-nodes-base.httpRequest эту связь не поддерживает и
+ * агенту не видна), но описание инструмента и его параметры она берёт из полей самой ноды,
+ * а не по протоколу — поэтому агенту не нужен ни MCP, ни JSON-RPC: обычный JSON по HTTP.
+ */
+function httpStatusForCode(code) {
+  if (code === 'INVALID_ID' || code === 'INVALID_METHOD' || code === 'UNKNOWN_ACTION' || code === 'UNKNOWN_STATUS') {
+    return 400
+  }
+  if (code === 'NOT_FOUND') return 404
+  return 409
+}
+
+function sendRuleError(res, error) {
+  if (!(error instanceof OrderRuleError)) throw error
+  res.status(httpStatusForCode(error.code)).json({ error: { code: error.code, message: error.message } })
+}
+
+app.get('/orders/:orderId', (req, res) => {
+  try {
+    res.json(getOrderState(req.params.orderId))
+  } catch (error) {
+    sendRuleError(res, error)
+  }
+})
+
+app.post('/orders/:orderId/payment-method', (req, res) => {
+  try {
+    const { action, method } = req.body ?? {}
+    res.json(setPaymentMethod(req.params.orderId, action, method))
+  } catch (error) {
+    sendRuleError(res, error)
+  }
+})
+
+app.post('/orders/:orderId/status', (req, res) => {
+  try {
+    const { targetStatus } = req.body ?? {}
+    res.json(updateOrderStatus(req.params.orderId, targetStatus))
+  } catch (error) {
+    sendRuleError(res, error)
+  }
+})
+
+// eslint-disable-next-line no-unused-vars
+app.use((error, req, res, next) => {
+  console.error('[proshop-orders] unhandled error:', error)
+  if (res.headersSent) return
+  res.status(400).json({ error: { code: 'BAD_REQUEST', message: error.message } })
 })
 
 app.listen(PORT, HOST, () => {
