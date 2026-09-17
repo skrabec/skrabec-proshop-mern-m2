@@ -129,7 +129,7 @@ Both lockfiles are `lockfileVersion: 1`, written by npm 6. Newer npm reads them 
 
 `dotenv.config()` is called without a path, so it reads `.env` from the current working directory. Run all root npm scripts from the repository root.
 
-The repository also contains notes and tooling unrelated to the application: `m2-report.md`, `m2-findings.md`, `claude-md-best-practices.md`, `sanitize-log.py`, and the `.cursor/` rules.
+The repository also contains notes and tooling unrelated to the application: `m2-report.md`, `m2-findings.md`, `sanitize-log.py`, and the `.cursor/` rules. Superseded course-module notes (including the old `claude-md-best-practices.md`) live under `docs-archived-2026-09-10/`.
 
 ## Prerequisites
 

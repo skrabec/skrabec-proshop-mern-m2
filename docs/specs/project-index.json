@@ -1,0 +1,157 @@
+{
+  "name": "proshop",
+  "description": "E-commerce магазин техники: Node/Express/Mongoose API + React (CRA) фронтенд на классическом Redux, курсовой стек Brad Traversy MERN.",
+  "tech_stack": [
+    "Node.js (ESM, \"type\": \"module\")",
+    "Express",
+    "Mongoose 8",
+    "JWT (jsonwebtoken)",
+    "multer",
+    "React 19 (Create React App, react-scripts 3.4.3)",
+    "classic Redux (createStore + redux-thunk)",
+    "React Router v5",
+    "react-bootstrap 1.6 (Bootstrap 4 API)",
+    "@paypal/react-paypal-js",
+    "Font Awesome 5.14 (CDN)",
+    "MongoDB",
+    "Docker Compose"
+  ],
+  "modules": [
+    { "path": "backend/routes", "role": "объявление REST-маршрутов, монтирует protect/admin перед контроллерами" },
+    { "path": "backend/controllers", "role": "обработчики запросов, обёрнуты express-async-handler" },
+    { "path": "backend/models", "role": "Mongoose-схемы User/Product/Order" },
+    { "path": "backend/middleware", "role": "protect/admin (JWT-авторизация) и notFound/errorHandler" },
+    { "path": "backend/config", "role": "подключение к MongoDB (config/db.js)" },
+    { "path": "backend/data", "role": "сид-данные users.js и products.js для seeder.js" },
+    { "path": "backend/utils", "role": "generateToken.js — подпись JWT" },
+    { "path": "backend/__tests__", "role": "характеризационные тесты на node:test для фиксов безопасности" },
+    { "path": "frontend/src/actions", "role": "Redux-thunk'и, axios-запросы к /api/..." },
+    { "path": "frontend/src/reducers", "role": "редьюсеры по доменам, регистрируются в store.js" },
+    { "path": "frontend/src/constants", "role": "строковые константы типов экшенов" },
+    { "path": "frontend/src/screens", "role": "компоненты-страницы, по одному на маршрут React Router" },
+    { "path": "frontend/src/components", "role": "переиспользуемые UI-компоненты (Header, Footer, Loader, Message и др.)" },
+    { "path": "frontend/src/utils", "role": "вспомогательные функции фронтенда (orderStatus.js)" },
+    { "path": "mcp", "role": "отдельный MCP-сервер поверх заказов (order-server.js, orderLogic.js), источник данных data/orders.json" },
+    { "path": "docs/adr", "role": "architecture decision records по модели данных, аутентификации, обработке ошибок" },
+    { "path": "docs/specs", "role": "спецификации контроллеров и машиночитаемый индекс проекта" },
+    { "path": ".cursor/rules", "role": "правила для AI-агентов по backend/frontend/redux/project конвенциям" },
+    { "path": ".claude/agents", "role": "определения ревью-агентов (security/architecture/performance/test-writer-mate)" },
+    { "path": "m5", "role": "рабочие материалы пятого модуля курса: план, ревью, фиксы, синтез" }
+  ],
+  "system_folders": {
+    "node_modules": "зависимости корневого package.json, сгенерировано npm install",
+    "frontend/node_modules": "зависимости frontend/package.json, отдельное дерево",
+    "frontend/build": "продакшн-сборка CRA, сгенерировано npm run build",
+    "mcp/node_modules": "зависимости mcp/package.json",
+    "uploads": "загруженные через /api/upload изображения товаров, отдаётся статикой на /uploads",
+    ".git": "служебный каталог git",
+    ".specstory": "автолог истории сессий работы с AI-агентом (SpecStory)",
+    "ai-logs": "экспортированные логи сессий работы с AI-агентом",
+    "screenshots": "скриншоты интерфейса для отчётов по модулям курса"
+  },
+  "root_files": {
+    "CLAUDE.md": "инструкции для Claude Code по проекту: команды, окружение, архитектура, конвенции",
+    "DESIGN.md": "дизайн-система интерфейса: токены цвета/типографики/отступов, состояния компонентов, anti-slop чеклист",
+    "ACCESSIBILITY.md": "чеклист доступности и ARIA/клавиатурные протоколы",
+    "RULES.md": "правила для AI-агента, аналог CLAUDE.md в другом формате",
+    "README.md": "README проекта",
+    "package.json": "корневой package.json бэкенда (name: proshop), скрипты dev/server/data:import и т.д.",
+    "docker-compose.yml": "сборка mongo + api + client контейнеров",
+    "Dockerfile": "образ бэкенда",
+    "Procfile": "команда запуска для Heroku",
+    ".env": "переменные окружения (гитигнорится), читается только backend/server.js и backend/seeder.js",
+    ".env.example": "шаблон переменных окружения",
+    ".mcp.json": "конфигурация подключения MCP-сервера mcp/order-server.js к Claude Code",
+    "tokens.json": "машиночитаемая копия токенов дизайн-системы в формате DTCG, собирается из DESIGN.md",
+    "m2-findings.md": "находки второго модуля курса",
+    "m2-report.md": "отчёт второго модуля курса",
+    "m3-report.md": "отчёт третьего модуля курса (включая таблицу инвариантов статусов заказа)",
+    "m3-process.md": "процесс работы над третьим модулем курса",
+    "m4-report.md": "отчёт четвёртого модуля курса",
+    "m5-report.md": "отчёт пятого модуля курса",
+    "render-claude-log.py": "рендер JSONL-транскрипта сессии Claude Code в markdown",
+    "sanitize-log.py": "санитайзер логов от персональных данных перед публикацией",
+    ".dockerignore": "",
+    ".gitignore": "",
+    "package-lock.json": "",
+    "update-project-index.js": ""
+  },
+  "hard_rules": [
+    "Всегда читай project-index.json первым, до любых других файлов",
+    "Не редактируй frontend/build и node_modules/frontend/node_modules/mcp/node_modules руками — это сгенерированные каталоги",
+    "Не коммить .env и .env.local — они в .gitignore и содержат секреты (MONGO_URI, JWT_SECRET, PAYPAL_CLIENT_ID)",
+    "Не редактируй корневой или frontend/package.json (и лок-файлы) попутно с другой задачей — изменение зависимостей идёт отдельным коммитом",
+    "Не запускай npm audit fix --force — поднимет react-scripts выше закреплённой 3.4.3 и сломает сборку на webpack 4",
+    "Backend — Node ESM: локальные импорты обязаны содержать расширение .js, иначе ERR_MODULE_NOT_FOUND; frontend (CRA) — наоборот, без расширения",
+    "При работе над интерфейсом/дизайном сначала читай DESIGN.md и не вводи новых токенов цвета/шрифта/отступов, которых там нет"
+  ],
+  "routing": [
+    { "question": "как поднять проект локально / команды разработки", "look_in": "CLAUDE.md (Commands) или RULES.md" },
+    { "question": "цвета, шрифты, отступы, состояния компонентов интерфейса", "look_in": "DESIGN.md" },
+    { "question": "доступность, ARIA, клавиатурная навигация", "look_in": "ACCESSIBILITY.md" },
+    { "question": "почему выбрана такая модель данных / аутентификация / обработка ошибок", "look_in": "docs/adr" },
+    { "question": "контракт конкретного контроллера (входы/выходы/ошибки)", "look_in": "docs/specs/orderController-spec.md или docs/specs/productController-spec.md" },
+    { "question": "формат Redux-фичи (constants/reducers/actions)", "look_in": "frontend/src/actions, frontend/src/reducers, frontend/src/constants; конвенции — .cursor/rules/redux.mdc" },
+    { "question": "маршруты и авторизация API", "look_in": "backend/routes и backend/middleware/authMiddleware.js" },
+    { "question": "инварианты статусов заказа (new/paid/delivered)", "look_in": "mcp/orderLogic.js и m3-report.md" },
+    { "question": "как работает MCP-сервер заказов", "look_in": "mcp/README.md" },
+    { "question": "сидинг тестовых данных после смены схемы", "look_in": ".cursor/rules/project.mdc, backend/data и backend/seeder.js" }
+  ],
+  "tree": {
+    ".claude": {
+      "agents": {}
+    },
+    ".cursor": {
+      "rules": {}
+    },
+    ".specstory": {
+      "cli": {},
+      "history": {}
+    },
+    "ai-logs": {},
+    "backend": {
+      "__tests__": {},
+      "config": {},
+      "controllers": {},
+      "data": {},
+      "middleware": {},
+      "models": {},
+      "routes": {},
+      "utils": {}
+    },
+    "docs": {
+      "adr": {},
+      "specs": {}
+    },
+    "docs-archived-2026-09-10": {
+      ".specstory": {
+        "history": {}
+      },
+      "ai-logs": {},
+      "frontend": {}
+    },
+    "frontend": {
+      "public": {
+        "images": {}
+      },
+      "src": {
+        "actions": {},
+        "components": {},
+        "constants": {},
+        "reducers": {},
+        "screens": {},
+        "utils": {}
+      }
+    },
+    "m5": {
+      "fixes": {},
+      "review": {}
+    },
+    "mcp": {
+      "data": {}
+    },
+    "screenshots": {},
+    "uploads": {}
+  },
+  "last_updated": "2026-09-10"
+}

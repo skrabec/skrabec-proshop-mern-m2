@@ -4,7 +4,7 @@ Rules for an AI coding agent working in this repository.
 
 ## Overview
 
-ProShop is an e-commerce store: a Node.js/Express REST API backed by MongoDB (via Mongoose), with a Create React App frontend using classic Redux (`createStore` + `redux-thunk`) — deliberately, since this repo is the original Traversy course stack rather than the separate Redux Toolkit rewrite (`proshop-v2`). It implements a product catalog, cart, PayPal checkout, user auth, and an admin area for products/users/orders. There are no automated tests in this repository.
+ProShop is an e-commerce store: a Node.js/Express REST API backed by MongoDB (via Mongoose), with a Create React App frontend using classic Redux (`createStore` + `redux-thunk`) — deliberately, since this repo is the original Traversy course stack rather than the separate Redux Toolkit rewrite (`proshop-v2`). It implements a product catalog, cart, PayPal checkout, user auth, and an admin area for products/users/orders. `backend/__tests__/` holds characterization tests for security fixes, run with `node --test backend/__tests__` (Node's built-in runner, no Jest/Mocha); the frontend has no test files.
 
 ## Tech Stack
 
@@ -44,7 +44,7 @@ npm run data:destroy           # wipe users/products/orders
 cd frontend && npm run build   # production build -> frontend/build
 ```
 
-No test command runs any tests: `npm test` inside `frontend/` starts the CRA test runner (`react-scripts test`) but there are no test files for it to find, and there is no test setup at all in `backend/`.
+`npm test` inside `frontend/` starts the CRA test runner (`react-scripts test`) but there are no test files for it to find. Backend tests run separately: `node --test backend/__tests__`.
 
 On Node 17+, set `NODE_OPTIONS=--openssl-legacy-provider` before running `dev`/`client`, or the pinned `react-scripts@3.4.3` (webpack 4) fails to compile.
 
@@ -58,5 +58,5 @@ On Node 17+, set `NODE_OPTIONS=--openssl-legacy-provider` before running `dev`/`
 ## What NOT to do
 
 - Do not run `npm audit fix --force` — it upgrades `react-scripts` past the pinned `3.4.3` and swaps out the webpack 4 build toolchain the frontend is built around.
-- Do not assume `/api/upload` requires authentication — it currently has no auth middleware, even though only admin screens call it. This is existing behavior; don't silently "fix" it as part of an unrelated change.
+- `/api/upload` requires `protect, admin` — don't remove that middleware as a side effect of an unrelated change.
 - Redux Toolkit, `ReactDOM.render`, `defaultProps`, `react-paypal-button-v2`, `doc.remove()`, legacy Mongoose `connect()` options, and the React Router v6 API are all named traps — see the `.cursor/rules/*.mdc` files referenced above before working in that area.
