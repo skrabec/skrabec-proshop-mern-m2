@@ -9,9 +9,9 @@
  * Транспорт: потоковый HTTP (Streamable HTTP), без сессий. Сервер слушает TCP-порт и
  * отвечает на POST/GET/DELETE /mcp как обычный сетевой сервис — n8n подключается к нему
  * по адресу, а не по stdio. createServer() собирает новый McpServer на каждый запрос,
- * потому что orderLogic.js и так читает и пишет data/orders.json на каждый вызов и
- * общего состояния между запросами не держит; это же исключает гонки между параллельными
- * запросами за один и тот же transport.
+ * потому что orderLogic.js и так читает и пишет MongoDB на каждый вызов через Mongoose
+ * (../backend/models/orderModel.js) и общего состояния между запросами не держит; это же
+ * исключает гонки между параллельными запросами за один и тот же transport.
  *
  * На том же Express-приложении дополнительно подняты плоские REST-эндпоинты, по одному
  * на инструмент (GET/POST /orders/...) — под ноду n8n-nodes-base.httpRequestTool, которая
@@ -22,6 +22,10 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { createMcpExpressApp } from '@modelcontextprotocol/sdk/server/express.js'
 import { z } from 'zod'
+import mongoose from 'mongoose'
+import dotenv from 'dotenv'
+
+dotenv.config()
 
 import {
   OrderRuleError,
@@ -90,7 +94,7 @@ Example: read_order_state({"orderId": "7f3a91"}) -> {"orderId": "65f1c2a4e8b41d0
     },
     async ({ orderId }) => {
       try {
-        return ok(getOrderState(orderId))
+        return ok(await getOrderState(orderId))
       } catch (error) {
         return refuse(error)
       }
@@ -138,7 +142,7 @@ Example, refused: set_order_payment_method({"orderId": "c93d05", "action": "clea
     },
     async ({ orderId, action, method }) => {
       try {
-        return ok(setPaymentMethod(orderId, action, method))
+        return ok(await setPaymentMethod(orderId, action, method))
       } catch (error) {
         return refuse(error)
       }
@@ -181,7 +185,7 @@ Example, refused: transition_order_status({"orderId": "b18c47", "targetStatus": 
     },
     async ({ orderId, targetStatus }) => {
       try {
-        return ok(updateOrderStatus(orderId, targetStatus))
+        return ok(await updateOrderStatus(orderId, targetStatus))
       } catch (error) {
         return refuse(error)
       }
@@ -259,27 +263,27 @@ function sendRuleError(res, error) {
   res.status(httpStatusForCode(error.code)).json({ error: { code: error.code, message: error.message } })
 }
 
-app.get('/orders/:orderId', (req, res) => {
+app.get('/orders/:orderId', async (req, res) => {
   try {
-    res.json(getOrderState(req.params.orderId))
+    res.json(await getOrderState(req.params.orderId))
   } catch (error) {
     sendRuleError(res, error)
   }
 })
 
-app.post('/orders/:orderId/payment-method', (req, res) => {
+app.post('/orders/:orderId/payment-method', async (req, res) => {
   try {
     const { action, method } = req.body ?? {}
-    res.json(setPaymentMethod(req.params.orderId, action, method))
+    res.json(await setPaymentMethod(req.params.orderId, action, method))
   } catch (error) {
     sendRuleError(res, error)
   }
 })
 
-app.post('/orders/:orderId/status', (req, res) => {
+app.post('/orders/:orderId/status', async (req, res) => {
   try {
     const { targetStatus } = req.body ?? {}
-    res.json(updateOrderStatus(req.params.orderId, targetStatus))
+    res.json(await updateOrderStatus(req.params.orderId, targetStatus))
   } catch (error) {
     sendRuleError(res, error)
   }
@@ -291,6 +295,14 @@ app.use((error, req, res, next) => {
   if (res.headersSent) return
   res.status(400).json({ error: { code: 'BAD_REQUEST', message: error.message } })
 })
+
+try {
+  await mongoose.connect(process.env.MONGO_URI)
+  console.error('[proshop-orders] connected to MongoDB')
+} catch (error) {
+  console.error(`[proshop-orders] MongoDB connection failed: ${error.message}`)
+  process.exit(1)
+}
 
 app.listen(PORT, HOST, () => {
   console.error(`[proshop-orders] MCP server listening on http://${HOST}:${PORT}/mcp`)

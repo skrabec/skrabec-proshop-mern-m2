@@ -31,7 +31,7 @@
     { "path": "frontend/src/screens", "role": "компоненты-страницы, по одному на маршрут React Router" },
     { "path": "frontend/src/components", "role": "переиспользуемые UI-компоненты (Header, Footer, Loader, Message и др.)" },
     { "path": "frontend/src/utils", "role": "вспомогательные функции фронтенда (orderStatus.js)" },
-    { "path": "mcp", "role": "отдельный MCP-сервер поверх заказов (order-server.js, orderLogic.js), источник данных data/orders.json" },
+    { "path": "mcp", "role": "отдельный MCP-сервер поверх заказов (order-server.js, orderLogic.js), источник данных — та же MongoDB, что у приложения (../backend/models/orderModel.js); data/orders.json — исторический артефакт до модуля 6" },
     { "path": "docs/adr", "role": "architecture decision records по модели данных, аутентификации, обработке ошибок" },
     { "path": "docs/specs", "role": "спецификации контроллеров и машиночитаемый индекс проекта" },
     { "path": ".cursor/rules", "role": "правила для AI-агентов по backend/frontend/redux/project конвенциям" },
