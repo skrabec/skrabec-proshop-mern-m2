@@ -74,7 +74,8 @@
     ".dockerignore": "",
     ".gitignore": "",
     "package-lock.json": "",
-    "update-project-index.js": ""
+    "update-project-index.js": "",
+    "m6-report.md": ""
   },
   "hard_rules": [
     "Всегда читай project-index.json первым, до любых других файлов",
@@ -153,5 +154,5 @@
     "screenshots": {},
     "uploads": {}
   },
-  "last_updated": "2026-09-10"
+  "last_updated": "2026-09-17"
 }
