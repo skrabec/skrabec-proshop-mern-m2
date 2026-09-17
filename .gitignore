@@ -25,3 +25,6 @@ yarn-debug.log*
 yarn-error.log*
 .vscode/settings.json
 *.orig
+
+# claude code personal settings
+.claude/settings.local.json
