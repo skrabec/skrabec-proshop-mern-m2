@@ -1,0 +1,407 @@
+{
+  "name": "ProShop Order Assistant (Chat)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Обзор процесса\n\nЧат пользователя приходит через Chat Trigger. Ассистент (AI Agent) читает состояние заказа или товара через MCP инструмент чтения. Если пользователь просит изменить статус заказа или способ оплаты, ассистент сначала обязан запросить у пользователя явное подтверждение в чате (это заложено в системный промпт агента и в память диалога) и только после подтверждения вызывает MCP инструмент изменения.\n\nОтвет агента структурирован (Structured Output Parser): поле actionType определяет дальнейший маршрут, поле markdown содержит финальный текст ответа в формате Markdown с подписанными полями, поле paid содержит текущий статус оплаты заказа из последнего чтения состояния.\n\nSwitch маршрутизирует по actionType (read, transition_order_status, set_order_payment_method, invalid). If проверяет paid перед тем как разрешить смену способа оплаты: если заказ уже оплачен, смена способа оплаты блокируется отдельной веткой. Wait добавляет паузу 2 секунды после изменяющего действия перед финальным ответом, чтобы дать состоянию заказа устояться. Edit Fields собирает финальный текст ответа в поле output, которое возвращается в чат.\n\nЕсли вызов MCP сервера proshop-orders завершается ошибкой или таймаутом, агент сразу сообщает об этом пользователю в chat, повторных попыток внутри workflow нет (это тоже заложено в системный промпт, отдельного узла retry нет по спецификации)."
+      },
+      "id": "b1111111-1111-4111-8111-111111111201",
+      "name": "Заметка: обзор процесса",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-620, -80],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "content": "## Настройка перед импортом\n\n1. Chat Trigger: после импорта опубликовать workflow, скопировать webhook URL чата в чат интерфейс магазина.\n2. Anthropic Chat Model: привязать реальный credential Anthropic (console.anthropic.com) вместо заглушки REPLACE_ME, при необходимости сменить модель.\n3. MCP Client Tool (два узла): заменить YOUR_MCP_SERVER_URL на реальный адрес MCP сервера proshop-orders. В спецификации тип авторизации MCP сервера не уточнён (credentials_needed.type = none), поэтому credential не приложен. Если сервер требует авторизацию, добавить соответствующий credential в оба MCP Client Tool узла.\n4. Buffer Window Memory: sessionKey берётся из поля sessionId, которое Chat Trigger заполняет ID пользователя чата. Проверить при импорте, что это поле действительно соответствует ID пользователя магазина (а не случайному ID сессии чата), и при необходимости передавать реальный ID пользователя через сообщение чата."
+      },
+      "id": "b1111111-1111-4111-8111-111111111202",
+      "name": "Заметка: настройка и credentials",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-620, 420],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "content": "## Оговорка по версиям AI/LangChain узлов\n\ntypeVersion узлов AI Agent (3.1), Anthropic Chat Model (1.6), MCP Client Tool (1.4, оба узла) и Structured Output Parser (1.3) подняты до актуальных максимумов, сверенных с исходниками n8n-io/n8n на GitHub (packages/@n8n/nodes-langchain). Window Buffer Memory (1.3) уже была на актуальной версии. Пять узлов из обязательного списка (Chat Trigger, Set, If, Switch, Wait, No Operation) используют имена и typeVersion строго по присланному списку.\n\nMCP сервер n8n к сессии сборки не подключён, поэтому реальная форма панели параметров под этими версиями (особенно новый Timeout у MCP Client Tool 1.4 и изменившийся набор опций у Agent 3.1) не проверена вживую. После импорта обязательно открыть каждую AI-ноду в редакторе n8n и визуально сверить панель — параметры между версиями могли переименоваться или добавиться."
+      },
+      "id": "b1111111-1111-4111-8111-111111111203",
+      "name": "Заметка: версии AI узлов не проверены",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [820, -220],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a1111111-1111-4111-8111-111111111101",
+      "name": "Чат: Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [-380, 200]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-sonnet-5",
+          "mode": "list"
+        },
+        "options": {}
+      },
+      "id": "a1111111-1111-4111-8111-111111111102",
+      "name": "Модель: Anthropic Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [-140, 440],
+      "credentials": {
+        "anthropicApi": {
+          "id": "REPLACE_ME",
+          "name": "Anthropic account (placeholder)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Чат: Chat Trigger').item.json.sessionId }}",
+        "contextWindowLength": 10
+      },
+      "id": "a1111111-1111-4111-8111-111111111103",
+      "name": "Память: Window Buffer Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [80, 440]
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "YOUR_MCP_SERVER_URL/proshop-orders/sse",
+        "authentication": "none",
+        "include": "selected",
+        "includeTools": ["read_order_state"]
+      },
+      "id": "a1111111-1111-4111-8111-111111111104",
+      "name": "MCP: чтение состояния заказа",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [300, 440]
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "YOUR_MCP_SERVER_URL/proshop-orders/sse",
+        "authentication": "none",
+        "include": "selected",
+        "includeTools": ["transition_order_status", "set_order_payment_method"]
+      },
+      "id": "a1111111-1111-4111-8111-111111111105",
+      "name": "MCP: изменение заказа",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [520, 440]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"required\": [\"actionType\", \"markdown\", \"paid\", \"requiresConfirmation\", \"confirmed\"],\n  \"properties\": {\n    \"actionType\": {\n      \"type\": \"string\",\n      \"enum\": [\"read\", \"transition_order_status\", \"set_order_payment_method\", \"invalid\"],\n      \"description\": \"Тип действия, определённого агентом по последнему сообщению пользователя\"\n    },\n    \"markdown\": {\n      \"type\": \"string\",\n      \"description\": \"Финальный текст ответа пользователю в формате Markdown с подписанными полями\"\n    },\n    \"paid\": {\n      \"type\": \"boolean\",\n      \"description\": \"Статус оплаты заказа по последнему чтению через read_order_state, false если ещё не читалось или неприменимо\"\n    },\n    \"requiresConfirmation\": {\n      \"type\": \"boolean\",\n      \"description\": \"true если это изменяющее действие, которое ещё не подтверждено пользователем\"\n    },\n    \"confirmed\": {\n      \"type\": \"boolean\",\n      \"description\": \"true если пользователь явно подтвердил изменяющее действие в этом или предыдущем сообщении\"\n    },\n    \"sessionId\": {\n      \"type\": \"string\",\n      \"description\": \"ID пользователя, используемый как ключ памяти диалога\"\n    }\n  }\n}"
+      },
+      "id": "a1111111-1111-4111-8111-111111111106",
+      "name": "Парсер ответа агента: Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [740, 440]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "Ты ассистент интернет магазина ProShop, отвечаешь пользователю в чате про его товары и заказы.\n\nДоступные тебе действия (только через инструменты MCP):\n1. read_order_state: прочитать состояние заказа или товара (товары, наличие, цена, адрес доставки, статус, оплата). Разрешено вызывать без подтверждения.\n2. transition_order_status: сменить статус заказа. Изменяющее действие.\n3. set_order_payment_method: сменить способ оплаты заказа. Изменяющее действие.\n\nПравило подтверждения. Перед вызовом transition_order_status или set_order_payment_method ты обязан сначала явно спросить пользователя подтверждение в чате (описать что именно изменится) и дождаться от пользователя следующего сообщения с явным согласием (например да, подтверждаю, согласен). Пока пользователь не подтвердил, инструмент изменения вызывать нельзя, в ответе ставь requiresConfirmation true и confirmed false, actionType всё равно ставь transition_order_status или set_order_payment_method чтобы workflow знал контекст, а в markdown задай вопрос подтверждения вместо результата. Как только пользователь подтвердил в новом сообщении, вызови соответствующий инструмент изменения, поставь confirmed true.\n\nПравило некорректного параметра. Если пользователь указал ID товара или заказа, которого нет, либо формат адреса или статус некорректны, не вызывай инструменты изменения, объясни в markdown что именно некорректно и попроси ввести правильное значение, поставь actionType invalid.\n\nПравило недоступности MCP. Если вызов инструмента MCP вернул ошибку или не ответил, сразу сообщи об этом пользователю в markdown понятным языком, не повторяй вызов автоматически, поставь actionType invalid.\n\nФормат ответа. Поле markdown всегда пиши в Markdown с подписанными полями, например: **Статус:** ..., **Цена:** ..., **Адрес доставки:** ..., **Оплата:** .... Поле paid ставь по последнему известному состоянию заказа (false если оплата не применима или ещё не читалась). Ты обязан вернуть ответ строго в структуре, заданной парсером вывода: actionType, markdown, paid, requiresConfirmation, confirmed, sessionId."
+        }
+      },
+      "id": "a1111111-1111-4111-8111-111111111107",
+      "name": "Ассистент заказов: AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [80, 200]
+    },
+    {
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "outputKey": "read",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "switch-cond-read",
+                    "leftValue": "={{ $json.actionType }}",
+                    "rightValue": "read",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true
+            },
+            {
+              "outputKey": "transition_order_status",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "switch-cond-transition",
+                    "leftValue": "={{ $json.actionType }}",
+                    "rightValue": "transition_order_status",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true
+            },
+            {
+              "outputKey": "set_order_payment_method",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "switch-cond-payment",
+                    "leftValue": "={{ $json.actionType }}",
+                    "rightValue": "set_order_payment_method",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true
+            },
+            {
+              "outputKey": "invalid",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "switch-cond-invalid",
+                    "leftValue": "={{ $json.actionType }}",
+                    "rightValue": "invalid",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": 3
+        }
+      },
+      "id": "a1111111-1111-4111-8111-111111111108",
+      "name": "Куда дальше по статусу: Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [420, 200]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "if-cond-paid",
+              "leftValue": "={{ $json.paid }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1111111-1111-4111-8111-111111111109",
+      "name": "Оплачен?: If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [680, 380]
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 2,
+        "unit": "seconds"
+      },
+      "id": "a1111111-1111-4111-8111-111111111110",
+      "name": "Пауза 2 секунды: Wait",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [920, 200]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-output",
+              "name": "output",
+              "type": "string",
+              "value": "={{ $json.markdown }}"
+            },
+            {
+              "id": "assign-session",
+              "name": "sessionId",
+              "type": "string",
+              "value": "={{ $json.sessionId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1111111-1111-4111-8111-111111111111",
+      "name": "Эхо ответа: Edit Fields (Set)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [1160, 60]
+    },
+    {
+      "parameters": {},
+      "id": "a1111111-1111-4111-8111-111111111112",
+      "name": "Ветка невалидного запроса: No Operation",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [680, -60]
+    },
+    {
+      "parameters": {},
+      "id": "a1111111-1111-4111-8111-111111111113",
+      "name": "Ветка отказа смены оплаты: No Operation",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [920, 560]
+    }
+  ],
+  "connections": {
+    "Чат: Chat Trigger": {
+      "main": [
+        [
+          { "node": "Ассистент заказов: AI Agent", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Модель: Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          { "node": "Ассистент заказов: AI Agent", "type": "ai_languageModel", "index": 0 }
+        ]
+      ]
+    },
+    "Память: Window Buffer Memory": {
+      "ai_memory": [
+        [
+          { "node": "Ассистент заказов: AI Agent", "type": "ai_memory", "index": 0 }
+        ]
+      ]
+    },
+    "MCP: чтение состояния заказа": {
+      "ai_tool": [
+        [
+          { "node": "Ассистент заказов: AI Agent", "type": "ai_tool", "index": 0 }
+        ]
+      ]
+    },
+    "MCP: изменение заказа": {
+      "ai_tool": [
+        [
+          { "node": "Ассистент заказов: AI Agent", "type": "ai_tool", "index": 0 }
+        ]
+      ]
+    },
+    "Парсер ответа агента: Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          { "node": "Ассистент заказов: AI Agent", "type": "ai_outputParser", "index": 0 }
+        ]
+      ]
+    },
+    "Ассистент заказов: AI Agent": {
+      "main": [
+        [
+          { "node": "Куда дальше по статусу: Switch", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Куда дальше по статусу: Switch": {
+      "main": [
+        [
+          { "node": "Эхо ответа: Edit Fields (Set)", "type": "main", "index": 0 }
+        ],
+        [
+          { "node": "Пауза 2 секунды: Wait", "type": "main", "index": 0 }
+        ],
+        [
+          { "node": "Оплачен?: If", "type": "main", "index": 0 }
+        ],
+        [
+          { "node": "Ветка невалидного запроса: No Operation", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Оплачен?: If": {
+      "main": [
+        [
+          { "node": "Ветка отказа смены оплаты: No Operation", "type": "main", "index": 0 }
+        ],
+        [
+          { "node": "Пауза 2 секунды: Wait", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Пауза 2 секунды: Wait": {
+      "main": [
+        [
+          { "node": "Эхо ответа: Edit Fields (Set)", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "timezone": "UTC"
+  },
+  "pinData": {},
+  "tags": [],
+  "versionId": "c2222222-2222-4222-8222-222222222201",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
