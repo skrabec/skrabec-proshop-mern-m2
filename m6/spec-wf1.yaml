@@ -1,0 +1,50 @@
+trigger:
+  type: webhook
+  config: {}
+  description: "Webhook, вызываемый чат-интерфейсом при отправке пользователем сообщения (запрос о товаре или заказе)"
+
+steps:
+  - node_type: "webhook"
+    purpose: "Принять входящее сообщение пользователя из чата"
+    config: {}
+  - node_type: "switch/if"
+    purpose: "Проверить корректность параметра запроса (ID товара/заказа, формат адреса, статус)"
+    config: {}
+  - node_type: "mcp tool call"
+    purpose: "Прочитать состояние заказа/товара через read_order_state (товары, наличие, цена, адрес доставки, статус)"
+    config: {}
+  - node_type: "ai agent"
+    purpose: "При запросе на изменение (смена статуса заказа или способа оплаты) запросить у пользователя явное подтверждение перед вызовом transition_order_status / set_order_payment_method"
+    config: {}
+  - node_type: "mcp tool call"
+    purpose: "Выполнить transition_order_status или set_order_payment_method после подтверждения пользователя"
+    config: {}
+  - node_type: "respond to webhook"
+    purpose: "Вернуть ответ в чат в формате Markdown с подписанными полями"
+    config: {}
+
+agent_config:
+  response_format: "Markdown с подписанными полями (например: **Статус:** ..., **Цена:** ..., **Адрес доставки:** ...)"
+  invalid_parameter_handling: "Сообщить об ошибке в чат, объяснить что именно некорректно, попросить пользователя ввести правильное значение; действие не выполняется"
+  memory:
+    type: "buffer window"
+    session_key: "ID пользователя"
+  human_approval_required: true
+  allowed_actions:
+    - "read_order_state"
+    - "transition_order_status (только после явного подтверждения пользователя в чате)"
+    - "set_order_payment_method (только после явного подтверждения пользователя в чате)"
+  mcp_unavailable_behavior: "При ошибке или таймауте вызова MCP-сервера proshop-orders сразу сообщить пользователю об ошибке в чат, без автоматических повторов внутри workflow"
+
+credentials_needed:
+  - service: "proshop-orders MCP server"
+    type: none
+    notes: "Внутренний MCP-сервер проекта (read_order_state, transition_order_status, set_order_payment_method); тип авторизации не уточнён пользователем"
+
+edge_cases:
+  - scenario: "Пользователь запрашивает данные с несуществующим ID товара/заказа"
+    expected_behavior: "Агент сообщает об ошибке и просит ввести корректный ID, действие не выполняется"
+  - scenario: "Пользователь просит сменить статус заказа или способ оплаты"
+    expected_behavior: "Агент запрашивает явное подтверждение в чате перед вызовом transition_order_status / set_order_payment_method; без подтверждения действие не выполняется"
+  - scenario: "MCP-сервер proshop-orders недоступен (ошибка или таймаут)"
+    expected_behavior: "Агент сразу сообщает пользователю об ошибке в чате, повторных попыток внутри workflow не делает"

@@ -36,7 +36,8 @@
     { "path": "docs/specs", "role": "спецификации контроллеров и машиночитаемый индекс проекта" },
     { "path": ".cursor/rules", "role": "правила для AI-агентов по backend/frontend/redux/project конвенциям" },
     { "path": ".claude/agents", "role": "определения ревью-агентов (security/architecture/performance/test-writer-mate)" },
-    { "path": "m5", "role": "рабочие материалы пятого модуля курса: план, ревью, фиксы, синтез" }
+    { "path": "m5", "role": "рабочие материалы пятого модуля курса: план, ревью, фиксы, синтез" },
+    { "path": "backend/agents", "role": "" }
   ],
   "system_folders": {
     "node_modules": "зависимости корневого package.json, сгенерировано npm install",
@@ -112,6 +113,7 @@
     "ai-logs": {},
     "backend": {
       "__tests__": {},
+      "agents": {},
       "config": {},
       "controllers": {},
       "data": {},
@@ -148,11 +150,12 @@
       "fixes": {},
       "review": {}
     },
+    "m6": {},
     "mcp": {
       "data": {}
     },
     "screenshots": {},
     "uploads": {}
   },
-  "last_updated": "2026-09-17"
+  "last_updated": "2026-09-18"
 }
