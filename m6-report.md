@@ -28,16 +28,79 @@
 
 ## Архитектура решения
 
-2-3 предложения: что и куда ходит
+Пользователь пишет в чат n8n (Chat Trigger) → нода AI Agent (Sonnet 5, память Simple Memory, окно 6, ключ `sessionId`) с двумя инструментами: MCP Client Tool ходит по потоковому HTTP через туннель cloudflared на `mcp/order-server.js` (инструменты `read_order_state`, `set_order_payment_method`, `transition_order_status`), а HTTP Request Tool ходит на открытый `GET /api/products` бэкенда за ценой и наличием товара. Сам MCP-сервер своих данных не хранит: `mcp/orderLogic.js` читает и пишет заказ через ту же Mongoose-модель `Order` (`backend/models/orderModel.js`), что и API приложения, поэтому изменение через агента сразу видно на `/admin/dashboard` и наоборот.
 
 ## Субагенты и спецификации
 
 - Пользовался агентами из пакета, своими или без агентов: normal
 - Куда положил определения, если пользовался: .claude/agents/ проекта
-- Реплика входа в роль оркестратора требований (дословно), или как написал спецификацию сам: 
-- Реплика вызова билдера субагентом (дословно), или как собрал JSON в редакторе n8n: 
+- Реплика входа в роль оркестратора требований (дословно), или как написал спецификацию сам: взял из задания
+<details>
+<summary>взял из задания</summary>
+
+Войди в роль агента n8n-requirements-orchestrator (определение лежит у тебя в папке агентов).
+Мы разрабатываем требования к процессу n8n. Задача: Получать данные о товарах, наличие, цена, адрес доставки, статус.
+Задавай мне уточняющие вопросы по одному, пока не закроешь все шесть тем: формат ответа
+для чата, поведение при невалидном параметре, тип и ключ памяти, нужно ли согласование
+человеком, полный список действий агента, поведение при недоступном MCP-сервере.
+Ничего не додумывай. Когда закончишь, выдай спецификацию в YAML и сохрани её
+в m6/spec-wf1.yaml.
+</details>
+
+- Реплика вызова билдера субагентом (дословно), или как собрал JSON в редакторе n8n:
+<details>
+<summary>взял из задания</summary>
+
+Собери из спецификации ниже готовый к импорту JSON рабочего процесса n8n.
+
+Спецификация: <YAML от первого агента>.
+
+Ноды и версии, менять нельзя:
+- Webhook: n8n-nodes-base.webhook, typeVersion 2.1, путь assistant
+  (на пути Б вместо него Chat Trigger: @n8n/n8n-nodes-langchain.chatTrigger,
+  typeVersion 1.4)
+- Switch: n8n-nodes-base.switch, typeVersion 3.4, режим rules, два правила
+  («к агенту», «стоп-лист»), options.fallbackOutput = "extra"
+- Respond to Webhook: n8n-nodes-base.respondToWebhook, typeVersion 1.5, три штуки:
+  ответ 200 с телом {{ $json.output }} (не {{ $json }}), ответ 400 «стоп-лист»,
+  ответ 400 «форма не та»
+- AI Agent: @n8n/n8n-nodes-langchain.agent, typeVersion 3.1,
+  promptType = "define", text = "={{ $json.body.message }}",
+  hasOutputParser = true,
+  options.maxIterations = 8, options.returnIntermediateSteps = true
+- Simple Memory: @n8n/n8n-nodes-langchain.memoryBufferWindow, typeVersion 1.4,
+  sessionIdType = "customKey", ключ "={{ 'assistant-' + $json.body.user }}",
+  окно 6
+- Structured Output Parser: @n8n/n8n-nodes-langchain.outputParserStructured,
+  typeVersion 1.3, schemaType = "manual", схема с полями message, steps,
+  entity_id, changed
+- MCP Client Tool: @n8n/n8n-nodes-langchain.mcpClientTool, typeVersion 1.4.
+  Если вместо MCP используются HTTP-эндпоинты, то нода на каждый инструмент:
+  n8n-nodes-base.httpRequestTool, typeVersion 4.5 (именно httpRequestTool,
+  не httpRequest)
+- Дополнительные инструменты, только если они есть в спецификации:
+  n8n-nodes-base.httpRequestTool, typeVersion 4.5, имя ноды латиницей <имя>,
+  GET на <маршрут чтения>, параметр запроса через $fromAI; либо нода базы
+  в варианте для агента
+- Нода модели: тип и typeVersion возьми из спецификации
+
+Требования:
+- connections это объект: ключ верхнего уровня это имя ноды-источника, внутри ключи
+  по типу связи (main, ai_languageModel, ai_memory, ai_tool, ai_outputParser),
+  в каждом массив массивов элементов {node, type, index}.
+- Дочерние ноды агента подключены типами ai_languageModel, ai_memory, ai_tool,
+  ai_outputParser, остальное через main. MCP Client Tool у агента обязателен,
+  остальные инструменты только по спецификации.
+- Агент подключён к первому выходу Switch (правило «к агенту»), стоп-лист ко второму,
+  запасной выход к ответу 400 «форма не та».
+- Все обращения к полям сообщения идут через $json.body.
+- Учётные данные, URL и ключи заглушками.
+- Верни только JSON.
+</details>
+
+
 - Спецификация: m6/spec-wf1.yaml
-- Что оркестратор вытащил из меня, чего я сам не написал в постановке:
+- Что оркестратор вытащил из меня, чего я сам не написал в постановке: -
 - Как процесс попал в n8n: ручной импорт по инструкции билдера
 
 
@@ -63,11 +126,51 @@
 - Дополнительные инструменты: 
 - Файл экспорта: m6/wf1-assistant.json
 - Трасса: m6/trace-wf1.png
-- Диалог 1, изменение: <реплика, ответ, выдержка из трассы, состояние из источника после>
-- Диалог 2, отказ Switch: <реплика, ответ 400, выдержка из трассы: агент не выполнялся>
-- Диалог 3, чтение без изменения: <реплика, ответ, выдержка из трассы>
-- Прогоны аутентификации: без ключа <код ответа>, с ключом <код ответа>
-- Упрощения, которые не поедут в рабочий проект: <ключ на странице чата и что ещё>
+- Диалог 1, изменение: 
+
+<details>
+<summary>ответ</summary>
+
+![Run_1.1](/screenshots/Run_1.1.png)
+![Run_1.2](/screenshots/Run_1.2.png)
+![Dashboard before](/screenshots/Stripe_changed.png)
+![Dashboard after](/screenshots/Stripe.png)
+
+</details>
+
+- Диалог 2, отказ Switch: 
+
+<details>
+<summary>ответ</summary>
+
+![Run_2](/screenshots/Run_2.png)
+
+</details>
+
+- Диалог 3, чтение без изменения:
+
+<details>
+<summary>ответ</summary>
+
+![Run_3](/screenshots/Run_3.png)
+
+</details>
+
+- Прогоны аутентификации: без ключа 401, с ключом 200
+- Упрощения, которые не поедут в рабочий проект: 
+
+<details>
+<summary>ответ</summary>
+
+- ключ на странице чата (Basic Auth-креденшл передаётся заголовком в открытую публичную ссылку n8n cloud, без ротации и привязки к конкретному сотруднику); 
+- MCP-сервер без авторизации (MCP_AUTH_TOKEN задокументирован, но не проверяется кодом, см. mcp/README.md), держится на секретности разового cloudflared-адреса; 
+- сам туннель разовый, адрес меняется при каждом перезапуске и ничем не защищён от подбора; orderLogic.js не проверяет принадлежность заказа тому, кто пишет в чат (допустимо только потому, что ассистент внутренний); 
+- ограничения агента (не менять без подтверждения, не повторять вызов после отказа) держатся только на системном промпте, а не на коде, реальная граница только в Switch и в MCP-сервере; 
+- ключ модели лежит в credential store n8n cloud без secrets-менеджера и ротации; 
+- стоп-лист это плоский regex по словам, без учёта контекста
+
+</details>
+
 
 
 
