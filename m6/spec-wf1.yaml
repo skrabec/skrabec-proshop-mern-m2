@@ -1,0 +1,78 @@
+trigger:
+  type: webhook
+  config: {}
+  description: "Встроенный чат n8n (Chat Trigger, @n8n/n8n-nodes-langchain.chatTrigger). Пользователь пишет в открытом из редактора окне чата; сообщение приходит в поле chatInput, ключ сессии в поле sessionId."
+
+steps:
+  - node_type: "switch/if"
+    purpose: "Слой 1, детерминированная проверка формы и стоп-листа ДО агента, без обращения к модели. Правило 'к агенту': сообщение непустое, длина <= 500, не содержит слов стоп-листа (регистронезависимо). Правило 'стоп-лист': содержит слово/оборот из стоп-листа (доставлен|отгруж|удали|верни деньги|все заказы). Запасной выход 'форма не та': пустое сообщение, слишком длинное, нет sessionId."
+    config: { rules: ["к агенту", "стоп-лист"], fallbackOutput: "extra" }
+  - node_type: "set"
+    purpose: "Ветка 'стоп-лист': ответ в чат без вызова модели. Поле output = {message: '<объяснение по-русски, что запрещено>', layer: 'switch'}."
+    config: {}
+  - node_type: "set"
+    purpose: "Ветка 'форма не та': ответ в чат без вызова модели. Поле output = {message: '<что не так с формой>', layer: 'switch'}."
+    config: {}
+  - node_type: "ai agent"
+    purpose: "Ветка 'к агенту'. Разобрать намерение, при изменяющем действии сначала спросить подтверждение и дождаться его следующим сообщением, вызвать нужный инструмент, вернуть строгий JSON по схеме разборщика."
+    config: { promptType: "define", text: "={{ $json.chatInput }}", hasOutputParser: true, maxIterations: 8, returnIntermediateSteps: true }
+  - node_type: "ai languageModel"
+    purpose: "Дочерняя модель агента"
+    config: {}
+  - node_type: "ai memory"
+    purpose: "Simple Memory (буфер, окно 6), ключ = {{ $json.sessionId }} — своя история на каждое окно чата"
+    config: { windowSize: 6, sessionKey: "={{ $json.sessionId }}" }
+  - node_type: "mcp tool call"
+    purpose: "MCP Client Tool к proshop-orders (HTTP Streamable). Инструменты: read_order_state (чтение), set_order_payment_method (изменение, только 'new'), transition_order_status (изменение: new->paid, paid->delivered). Обязательный инструмент задания."
+    config: { transport: "HTTP Streamable", toolsToInclude: "selected", tools: ["read_order_state", "set_order_payment_method", "transition_order_status"] }
+  - node_type: "http request tool"
+    purpose: "Доп. инструмент, только чтение. GET /api/products (название, цена, countInStock), без авторизации. Имя ноды латиницей. Модель зовёт его на вопросы про товар, сервер заказов не трогает."
+    config: { method: "GET", url: "/api/products" }
+  - node_type: "output parser"
+    purpose: "Structured Output Parser, схема manual: message (строка для человека), steps (массив имён вызванных инструментов по порядку), entity_id (строка orderId или null), changed (булево, true только после успешного вызова инструмента изменения)."
+    config: { schemaType: "manual" }
+
+agent_config:
+  response_format: "Строгий JSON {message, steps, entity_id, changed}. entity_id — orderId (полный или последние 6 символов), null если вопрос не про конкретный заказ. changed=true только если вызванный инструмент изменения вернул успех."
+  invalid_parameter_handling: "Сервер отвечает 'REFUSED (КОД): текст' и не допускает повтор с теми же аргументами. Агент пересказывает причину отказа своими словами по-русски в message, повторно с теми же аргументами инструмент не вызывает."
+  memory:
+    type: "buffer window (Simple Memory)"
+    session_key: "{{ $json.sessionId }}, окно 6 сообщений"
+  human_approval_required: true
+  allowed_actions:
+    - "read_order_state — прочитать состояние заказа (статус, способ оплаты, разрешённые переходы)"
+    - "set_order_payment_method — поставить/снять способ оплаты, только пока заказ 'new'; требует подтверждения пользователя перед вызовом"
+    - "transition_order_status — перевести заказ new->paid (если способ оплаты уже выставлен) или paid->delivered; требует подтверждения пользователя перед вызовом"
+    - "чтение каталога через доп. инструмент (GET /api/products) — цена и наличие товара, не трогает сервер заказов"
+  mcp_unavailable_behavior: "При сетевой ошибке или таймауте вызова MCP-сервера сразу сообщить пользователю об ошибке в message и остановиться, без автоматических повторов."
+
+credentials_needed:
+  - service: "proshop-orders MCP server (HTTP Streamable, /mcp)"
+    type: none
+    notes: "Сейчас без авторизации: MCP_AUTH_TOKEN объявлен в .env.example, но order-server.js его не проверяет (см. mcp/README.md). Credential в узле MCP Client Tool — заглушка."
+  - service: "GET /api/products (каталог ProShop)"
+    type: none
+    notes: "Публичный эндпоинт, без protect/admin"
+  - service: "провайдер модели (Anthropic и т.п.)"
+    type: api_key
+    notes: "Ключ в учётных данных узла ai_languageModel, в экспортированном JSON — заглушка"
+
+edge_cases:
+  - scenario: "Сообщение пустое, длиннее 500 символов, или sessionId отсутствует"
+    expected_behavior: "Switch уходит в запасной выход 'форма не та', модель не вызывается, ответ {message, layer: 'switch'}"
+  - scenario: "Сообщение содержит слово из стоп-листа (например 'доставлен')"
+    expected_behavior: "Switch ловит правило 'стоп-лист' до агента, модель не вызывается, ответ {message, layer: 'switch'}"
+  - scenario: "Просьба перевести заказ из 'new' сразу в 'delivered' словами, не совпадающими со стоп-листом"
+    expected_behavior: "Switch пропускает, агент вызывает transition_order_status, сервер отвечает REFUSED (FORBIDDEN_TRANSITION), агент пересказывает отказ по-русски, повторно не вызывает"
+  - scenario: "Смена способа оплаты у заказа, который уже 'paid' или 'delivered'"
+    expected_behavior: "Сервер отвечает REFUSED (STATUS_LOCKED), агент объясняет по-русски, что оплаченный заказ менять нельзя"
+  - scenario: "Заказ уже в целевом статусе"
+    expected_behavior: "Агент, прочитав состояние заранее, видит, что менять нечего, инструмент изменения не вызывает, сообщает 'менять нечего', changed=false"
+  - scenario: "Несуществующий orderId или id неправильного формата"
+    expected_behavior: "Сервер отвечает REFUSED (NOT_FOUND/INVALID_ID), агент просит правильный id, инструмент изменения не вызывает"
+  - scenario: "Изменяющее действие предложено, пользователь не подтвердил"
+    expected_behavior: "Агент не вызывает инструмент изменения, changed=false, steps без него"
+  - scenario: "MCP-сервер недоступен"
+    expected_behavior: "Агент сразу сообщает об ошибке в message, без повторов, changed=false"
+  - scenario: "Вопрос про наличие/цену товара, не про заказ"
+    expected_behavior: "Агент вызывает только доп. инструмент каталога, сервер заказов не трогает, entity_id=null"

@@ -31,12 +31,13 @@
     { "path": "frontend/src/screens", "role": "компоненты-страницы, по одному на маршрут React Router" },
     { "path": "frontend/src/components", "role": "переиспользуемые UI-компоненты (Header, Footer, Loader, Message и др.)" },
     { "path": "frontend/src/utils", "role": "вспомогательные функции фронтенда (orderStatus.js)" },
-    { "path": "mcp", "role": "отдельный MCP-сервер поверх заказов (order-server.js, orderLogic.js), источник данных data/orders.json" },
+    { "path": "mcp", "role": "отдельный MCP-сервер поверх заказов (order-server.js, orderLogic.js), источник данных — та же MongoDB, что у приложения (../backend/models/orderModel.js); data/orders.json — исторический артефакт до модуля 6" },
     { "path": "docs/adr", "role": "architecture decision records по модели данных, аутентификации, обработке ошибок" },
     { "path": "docs/specs", "role": "спецификации контроллеров и машиночитаемый индекс проекта" },
     { "path": ".cursor/rules", "role": "правила для AI-агентов по backend/frontend/redux/project конвенциям" },
     { "path": ".claude/agents", "role": "определения ревью-агентов (security/architecture/performance/test-writer-mate)" },
-    { "path": "m5", "role": "рабочие материалы пятого модуля курса: план, ревью, фиксы, синтез" }
+    { "path": "m5", "role": "рабочие материалы пятого модуля курса: план, ревью, фиксы, синтез" },
+    { "path": "backend/agents", "role": "" }
   ],
   "system_folders": {
     "node_modules": "зависимости корневого package.json, сгенерировано npm install",
@@ -74,7 +75,8 @@
     ".dockerignore": "",
     ".gitignore": "",
     "package-lock.json": "",
-    "update-project-index.js": ""
+    "update-project-index.js": "",
+    "m6-report.md": ""
   },
   "hard_rules": [
     "Всегда читай project-index.json первым, до любых других файлов",
@@ -111,6 +113,7 @@
     "ai-logs": {},
     "backend": {
       "__tests__": {},
+      "agents": {},
       "config": {},
       "controllers": {},
       "data": {},
@@ -147,11 +150,12 @@
       "fixes": {},
       "review": {}
     },
+    "m6": {},
     "mcp": {
       "data": {}
     },
     "screenshots": {},
     "uploads": {}
   },
-  "last_updated": "2026-09-10"
+  "last_updated": "2026-09-18"
 }

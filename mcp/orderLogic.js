@@ -4,21 +4,15 @@
  * Здесь нет ни одного импорта из MCP SDK: этот модуль вызывается как обычный модуль
  * (`import { updateOrderStatus } from './orderLogic.js'`). Дашборд (модуль 4) сюда не обратился:
  * он ходит напрямую в GET/PUT /api/orders* через свой redux-thunk и держит независимую копию
- * этих правил в frontend/src/utils/orderStatus.js.
+ * этих правил в frontend/src/utils/orderStatus.js. Источник данных при этом общий: этот модуль
+ * читает и пишет ту же MongoDB через тот же Mongoose-модуль ../backend/models/orderModel.js,
+ * а не свою копию (до модуля 6 источником был mcp/data/orders.json, см. git-историю и m3-report.md).
  *
  * Состояние заказа в модели проекта (backend/models/orderModel.js) отдельным полем не хранится:
  * оно выражено парой булевых флагов isPaid / isDelivered. Три статуса выводятся из них.
  */
 
-import { readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-
-const DEFAULT_DATA_FILE = join(
-  dirname(fileURLToPath(import.meta.url)),
-  'data',
-  'orders.json'
-)
+import Order from '../backend/models/orderModel.js'
 
 export const STATUSES = ['new', 'paid', 'delivered']
 export const PAYMENT_METHODS = ['PayPal', 'Stripe']
@@ -41,16 +35,6 @@ export class OrderRuleError extends Error {
     this.name = 'OrderRuleError'
     this.code = code
   }
-}
-
-// --- источник данных -------------------------------------------------------
-
-export function loadOrders(dataFile = DEFAULT_DATA_FILE) {
-  return JSON.parse(readFileSync(dataFile, 'utf8'))
-}
-
-export function saveOrders(orders, dataFile = DEFAULT_DATA_FILE) {
-  writeFileSync(dataFile, `${JSON.stringify(orders, null, 2)}\n`, 'utf8')
 }
 
 // --- правила ---------------------------------------------------------------
@@ -78,7 +62,7 @@ export function allowedNextStatuses(order) {
 }
 
 export function shortId(id) {
-  return id.slice(-6)
+  return String(id).slice(-6)
 }
 
 /** Проверяет переход и объясняет отказ так, чтобы вызывающая сторона исправилась сама. */
@@ -181,7 +165,12 @@ export function assertPaymentMethodChangeAllowed(order, action, method) {
 
 // --- операции --------------------------------------------------------------
 
-function findOrder(orders, orderId) {
+/**
+ * Находит документ заказа в MongoDB. Полный id (24 hex) идёт через findById; короткий
+ * (6 hex, форма, в которой заказ показывают людям) не индексируется, поэтому сверяется
+ * перебором — на демо-наборе в несколько заказов это дешевле, чем городить агрегацию.
+ */
+async function findOrder(orderId) {
   const value = String(orderId ?? '').trim()
 
   if (!ORDER_ID_PATTERN.test(value)) {
@@ -192,9 +181,14 @@ function findOrder(orders, orderId) {
     )
   }
 
-  const order = orders.find(
-    (candidate) => candidate._id === value || shortId(candidate._id) === value
-  )
+  let order
+  if (value.length === 24) {
+    order = await Order.findById(value)
+  } else {
+    const candidates = await Order.find({}, '_id')
+    const match = candidates.find((candidate) => shortId(candidate._id) === value)
+    order = match ? await Order.findById(match._id) : null
+  }
 
   if (!order) {
     throw new OrderRuleError(
@@ -209,7 +203,7 @@ function findOrder(orders, orderId) {
 /** Единый вид заказа во всех ответах. */
 export function describeOrder(order) {
   return {
-    orderId: order._id,
+    orderId: String(order._id),
     shortId: shortId(order._id),
     status: deriveStatus(order),
     paymentMethod: order.paymentMethod || null,
@@ -222,43 +216,39 @@ export function describeOrder(order) {
 }
 
 /** Чтение состояния. Ничего не меняет и отметку времени не трогает. */
-export function getOrderState(orderId, dataFile = DEFAULT_DATA_FILE) {
-  const orders = loadOrders(dataFile)
-  return describeOrder(findOrder(orders, orderId))
+export async function getOrderState(orderId) {
+  const order = await findOrder(orderId)
+  return describeOrder(order)
 }
 
 /** Зависимость: проставить или снять способ оплаты. Обновляет отметку времени. */
-export function setPaymentMethod(orderId, action, method, dataFile = DEFAULT_DATA_FILE) {
-  const orders = loadOrders(dataFile)
-  const order = findOrder(orders, orderId)
+export async function setPaymentMethod(orderId, action, method) {
+  const order = await findOrder(orderId)
 
   assertPaymentMethodChangeAllowed(order, action, method)
 
   order.paymentMethod = action === 'set' ? method : null
-  order.updatedAt = new Date().toISOString()
-  saveOrders(orders, dataFile)
+  await order.save()
 
   return { ok: true, ...describeOrder(order) }
 }
 
 /** Переход между статусами. Обновляет отметку времени и флаг, стоящий за статусом. */
-export function updateOrderStatus(orderId, targetStatus, dataFile = DEFAULT_DATA_FILE) {
-  const orders = loadOrders(dataFile)
-  const order = findOrder(orders, orderId)
+export async function updateOrderStatus(orderId, targetStatus) {
+  const order = await findOrder(orderId)
   const previousStatus = deriveStatus(order)
 
   assertTransitionAllowed(order, targetStatus)
 
   if (targetStatus === 'paid') {
     order.isPaid = true
-    order.paidAt = new Date().toISOString()
+    order.paidAt = new Date()
   }
   if (targetStatus === 'delivered') {
     order.isDelivered = true
-    order.deliveredAt = new Date().toISOString()
+    order.deliveredAt = new Date()
   }
-  order.updatedAt = new Date().toISOString()
-  saveOrders(orders, dataFile)
+  await order.save()
 
   return { ok: true, previousStatus, ...describeOrder(order) }
 }
